@@ -1,0 +1,150 @@
+'forge clean' running (wd: ~/tacforge/contracts)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: ~/tacforge/contracts)
+INFO:Detectors:
+Detector: arbitrary-send-erc20
+TacForgeMint.mintBySig(TacForgeMint.MintAuth,bytes,uint256,TacForgeMint.Permit) (src/TacForgeMint.sol#196-208) uses arbitrary from in transferFrom: TAC.safeTransferFrom(a.payer,msg.sender,relayerFee) (src/TacForgeMint.sol#205)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#arbitrary-from-in-transferfrom
+INFO:Detectors:
+Detector: arbitrary-send-erc20-permit
+TacForgeFactory.createLaunchBySig(TacForgeFactory.LaunchParams,TacForgeFactory.LaunchAuth,bytes,uint256,TacForgeMint.Permit) (src/TacForgeFactory.sol#135-156) uses arbitrary from in transferFrom in combination with permit: TAC.safeTransferFrom(a.creator,TREASURY,LAUNCH_FEE) (src/TacForgeFactory.sol#153)
+TacForgeFactory.createLaunchBySig(TacForgeFactory.LaunchParams,TacForgeFactory.LaunchAuth,bytes,uint256,TacForgeMint.Permit) (src/TacForgeFactory.sol#135-156) uses arbitrary from in transferFrom in combination with permit: TAC.safeTransferFrom(a.creator,msg.sender,relayerFee) (src/TacForgeFactory.sol#154)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#arbitrary-from-in-transferfrom-used-with-permit
+INFO:Detectors:
+Detector: divide-before-multiply
+TacForgeMint.slitherConstructorConstantVariables() (src/TacForgeMint.sol#27-407) performs a multiplication on the result of a division:
+	- FEE = PRICE / 100 (src/TacForgeMint.sol#42)
+	- GRADUATION_BOUNTY = FEE * MINTS (src/TacForgeMint.sol#47)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#divide-before-multiply
+INFO:Detectors:
+Detector: reentrancy-no-eth
+Reentrancy in TacForgeFactory._create(TacForgeFactory.LaunchParams,address) (src/TacForgeFactory.sol#175-193):
+	External calls:
+	- TacForgeToken(token).initialize(p.name,p.symbol,mint) (src/TacForgeFactory.sol#187)
+	- m.initialize(TacForgeToken(token),creator,p.metadataURI) (src/TacForgeFactory.sol#189)
+	State variables written after the call(s):
+	- launches.push(mint) (src/TacForgeFactory.sol#190)
+	TacForgeFactory.launches (src/TacForgeFactory.sol#40) can be used in cross function reentrancies:
+	- TacForgeFactory.launchCount() (src/TacForgeFactory.sol#118-120)
+	- TacForgeFactory.launches (src/TacForgeFactory.sol#40)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-2
+INFO:Detectors:
+Detector: unused-return
+TacForgeFactory.constructor(address,address,bytes32,address,address,address,address) (src/TacForgeFactory.sol#87-116) ignores return value by (registered,underlying,None,None,None,None) = IConfidentialPool(pool).assets(tacAssetId) (src/TacForgeFactory.sol#98)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unused-return
+INFO:Detectors:
+Detector: missing-zero-check
+TacForgeFactory.constructor(address,address,bytes32,address,address,address,address).mintImplementation (src/TacForgeFactory.sol#93) lacks a zero-check on :
+		- MINT_IMPLEMENTATION = mintImplementation (src/TacForgeFactory.sol#114)
+TacForgeFactory.constructor(address,address,bytes32,address,address,address,address).tokenImplementation (src/TacForgeFactory.sol#94) lacks a zero-check on :
+		- TOKEN_IMPLEMENTATION = tokenImplementation (src/TacForgeFactory.sol#115)
+TacForgeMint.initialize(TacForgeToken,address,string).creator (src/TacForgeMint.sol#168) lacks a zero-check on :
+		- CREATOR = creator (src/TacForgeMint.sol#175)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Detector: reentrancy-benign
+Reentrancy in TacForgeFactory._create(TacForgeFactory.LaunchParams,address) (src/TacForgeFactory.sol#175-193):
+	External calls:
+	- TacForgeToken(token).initialize(p.name,p.symbol,mint) (src/TacForgeFactory.sol#187)
+	- m.initialize(TacForgeToken(token),creator,p.metadataURI) (src/TacForgeFactory.sol#189)
+	State variables written after the call(s):
+	- isLaunch[mint] = true (src/TacForgeFactory.sol#191)
+Reentrancy in TacForgeFactory.createLaunchBySig(TacForgeFactory.LaunchParams,TacForgeFactory.LaunchAuth,bytes,uint256,TacForgeMint.Permit) (src/TacForgeFactory.sol#135-156):
+	External calls:
+	- IERC20Permit(TAC).permit(a.creator,address(this),tacPermit.value,tacPermit.deadline,tacPermit.v,tacPermit.r,tacPermit.s) (src/TacForgeFactory.sol#149-151)
+	- _create(p,a.creator) (src/TacForgeFactory.sol#155)
+		- TacForgeToken(token).initialize(p.name,p.symbol,mint) (src/TacForgeFactory.sol#187)
+		- m.initialize(TacForgeToken(token),creator,p.metadataURI) (src/TacForgeFactory.sol#189)
+	State variables written after the call(s):
+	- _create(p,a.creator) (src/TacForgeFactory.sol#155)
+		- isLaunch[mint] = true (src/TacForgeFactory.sol#191)
+Reentrancy in TacForgeMint.graduateSelf() (src/TacForgeMint.sol#279-297):
+	External calls:
+	- TOKEN.unlock() (src/TacForgeMint.sol#282)
+	- shares = PUBLIC_AMM.createPairAndAddLiquidityPublic(TOKEN_ASSET_ID,TAC_ASSET_ID,POOL_FEE_BPS,RESERVE,tacToPool,expected,0,address(this)) (src/TacForgeMint.sol#293-295)
+	State variables written after the call(s):
+	- lpShares = shares (src/TacForgeMint.sol#296)
+Reentrancy in TacForgeMint.refundBySig(TacForgeMint.RefundAuth,bytes,uint256,TacForgeMint.Permit) (src/TacForgeMint.sol#323-338):
+	External calls:
+	- _tryPermit(address(TOKEN),a.holder,tokenPermit) (src/TacForgeMint.sol#332)
+		- IERC20Permit(token).permit(owner,address(this),p.value,p.deadline,p.v,p.r,p.s) (src/TacForgeMint.sol#401)
+	State variables written after the call(s):
+	- tacOut = _refund(a.holder,a.amount) (src/TacForgeMint.sol#333)
+		- refunding = true (src/TacForgeMint.sol#373)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-3
+INFO:Detectors:
+Detector: reentrancy-events
+Reentrancy in TacForgeActivator.activate(IConfidentialRouter.ExitRecipe) (src/TacForgeActivator.sol#40-49):
+	External calls:
+	- ROUTER.activateExit(recipe) (src/TacForgeActivator.sol#43)
+	Event emitted after the call(s):
+	- Activated(msg.sender,ROUTER.escrowAddressFor(recipe),tip) (src/TacForgeActivator.sol#48)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+INFO:Detectors:
+Detector: timestamp
+TacForgeFactory.createLaunchBySig(TacForgeFactory.LaunchParams,TacForgeFactory.LaunchAuth,bytes,uint256,TacForgeMint.Permit) (src/TacForgeFactory.sol#135-156) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > a.deadline (src/TacForgeFactory.sol#142)
+TacForgeMint.mintBySig(TacForgeMint.MintAuth,bytes,uint256,TacForgeMint.Permit) (src/TacForgeMint.sol#196-208) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > a.deadline (src/TacForgeMint.sol#200)
+TacForgeMint._checkMintOpen() (src/TacForgeMint.sol#228-234) uses timestamp for comparisons
+	Dangerous comparisons:
+	- soldOutAt != 0 (src/TacForgeMint.sol#230)
+	- block.timestamp > DEADLINE (src/TacForgeMint.sol#232)
+TacForgeMint.graduationPending() (src/TacForgeMint.sol#249-251) uses timestamp for comparisons
+	Dangerous comparisons:
+	- soldOutAt != 0 && ! graduated && ! refunding (src/TacForgeMint.sol#250)
+TacForgeMint.retryGraduation() (src/TacForgeMint.sol#256-259) uses timestamp for comparisons
+	Dangerous comparisons:
+	- ! graduationPending() || block.timestamp > soldOutAt + GRADUATION_RETRY_WINDOW (src/TacForgeMint.sol#257)
+TacForgeMint.refundBySig(TacForgeMint.RefundAuth,bytes,uint256,TacForgeMint.Permit) (src/TacForgeMint.sol#323-338) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > a.deadline (src/TacForgeMint.sol#328)
+TacForgeMint.refundable() (src/TacForgeMint.sol#347-352) uses timestamp for comparisons
+	Dangerous comparisons:
+	- deadlinePassed || graduationFailed || retired (src/TacForgeMint.sol#351)
+TacForgeMint._failure() (src/TacForgeMint.sol#354-359) uses timestamp for comparisons
+	Dangerous comparisons:
+	- soldOut = soldOutAt != 0 (src/TacForgeMint.sol#355)
+	- deadlinePassed = ! soldOut && block.timestamp > DEADLINE (src/TacForgeMint.sol#356)
+	- graduationFailed = soldOut && block.timestamp > soldOutAt + GRADUATION_RETRY_WINDOW (src/TacForgeMint.sol#357)
+TacForgeMint._openRefunds() (src/TacForgeMint.sol#368-375) uses timestamp for comparisons
+	Dangerous comparisons:
+	- ! deadlinePassed && ! graduationFailed && ! retired (src/TacForgeMint.sol#372)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: assembly
+TacForgeActivator._tload(uint256) (src/TacForgeActivator.sol#66-70) uses assembly
+	- INLINE ASM (src/TacForgeActivator.sol#67-69)
+TacForgeActivator._tstore(uint256,uint256) (src/TacForgeActivator.sol#72-76) uses assembly
+	- INLINE ASM (src/TacForgeActivator.sol#73-75)
+TacForgeMint._oneMintPerTransaction() (src/TacForgeMint.sol#236-244) uses assembly
+	- INLINE ASM (src/TacForgeMint.sol#239-242)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#assembly-usage
+INFO:Detectors:
+Detector: naming-convention
+Variable TacForgeActivator.ROUTER (src/TacForgeActivator.sol#18) is not in mixedCase
+Variable TacForgeActivator.TAC (src/TacForgeActivator.sol#19) is not in mixedCase
+Variable TacForgeFactory.TREASURY (src/TacForgeFactory.sol#31) is not in mixedCase
+Variable TacForgeFactory.TAC (src/TacForgeFactory.sol#32) is not in mixedCase
+Variable TacForgeFactory.TAC_ASSET_ID (src/TacForgeFactory.sol#33) is not in mixedCase
+Variable TacForgeFactory.POOL (src/TacForgeFactory.sol#34) is not in mixedCase
+Variable TacForgeFactory.PUBLIC_AMM (src/TacForgeFactory.sol#35) is not in mixedCase
+Variable TacForgeFactory.MINT_IMPLEMENTATION (src/TacForgeFactory.sol#37) is not in mixedCase
+Variable TacForgeFactory.TOKEN_IMPLEMENTATION (src/TacForgeFactory.sol#38) is not in mixedCase
+Function TacForgeMint.POOL_ID() (src/TacForgeMint.sol#183-186) is not in mixedCase
+Variable TacForgeMint.TAC (src/TacForgeMint.sol#59) is not in mixedCase
+Variable TacForgeMint.TAC_ASSET_ID (src/TacForgeMint.sol#60) is not in mixedCase
+Variable TacForgeMint.POOL (src/TacForgeMint.sol#61) is not in mixedCase
+Variable TacForgeMint.PUBLIC_AMM (src/TacForgeMint.sol#62) is not in mixedCase
+Variable TacForgeMint.FACTORY (src/TacForgeMint.sol#64) is not in mixedCase
+Variable TacForgeMint.TOKEN (src/TacForgeMint.sol#69) is not in mixedCase
+Variable TacForgeMint.DEADLINE (src/TacForgeMint.sol#70) is not in mixedCase
+Variable TacForgeMint.CREATOR (src/TacForgeMint.sol#73) is not in mixedCase
+Variable TacForgeMint.TOKEN_ASSET_ID (src/TacForgeMint.sol#74) is not in mixedCase
+Variable TacForgeToken.CONFIDENTIAL_POOL (src/TacForgeToken.sol#22) is not in mixedCase
+Variable TacForgeToken.FACTORY (src/TacForgeToken.sol#24) is not in mixedCase
+Variable TacForgeToken.MINT (src/TacForgeToken.sol#28) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+INFO:Slither:. analyzed (19 contracts with 102 detectors), 48 result(s) found

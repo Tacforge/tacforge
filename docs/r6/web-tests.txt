@@ -1,0 +1,59 @@
+## typecheck
+ok
+## lint
+
+> web@0.1.0 lint ~/tacforge/web
+> eslint
+
+ok
+## build
+
+ƒ Proxy (Middleware)
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+
+## vitest
+
+ RUN  v5.1.2 ~/tacforge/web
+
+
+ Test Files  8 passed (8)
+      Tests  73 passed (73)
+   Start at  22:40:22
+   Duration  2.43s (environment 61%, import 13%, setup 12%, tests 10%, transform 2%)
+
+## playwright
+
+Running 26 tests using 2 workers
+
+  ✓   2 [375] › e2e/pages.spec.ts:29:1 › launch board (home) (2.5s)
+  ✓   1 [1440] › e2e/pages.spec.ts:29:1 › launch board (home) (3.6s)
+  ✓   3 [375] › e2e/pages.spec.ts:55:1 › mint page, minting (1.8s)
+  ✓   4 [1440] › e2e/pages.spec.ts:55:1 › mint page, minting (1.6s)
+  ✓   5 [375] › e2e/pages.spec.ts:66:1 › mint page, two mints from graduation (1.6s)
+  ✓   6 [1440] › e2e/pages.spec.ts:66:1 › mint page, two mints from graduation (1.8s)
+  ✓   7 [375] › e2e/pages.spec.ts:72:1 › mint page, refunding (1.6s)
+  ✓   8 [1440] › e2e/pages.spec.ts:72:1 › mint page, refunding (1.8s)
+  ✓   9 [375] › e2e/pages.spec.ts:79:1 › token page after graduation (1.7s)
+  ✓  11 [375] › e2e/pages.spec.ts:92:1 › create launch: reserved names are hard-blocked (697ms)
+  ✓  10 [1440] › e2e/pages.spec.ts:79:1 › token page after graduation (1.8s)
+  ✓  13 [1440] › e2e/pages.spec.ts:92:1 › create launch: reserved names are hard-blocked (413ms)
+  ✓  12 [375] › e2e/pages.spec.ts:100:1 › create launch, with a lookalike warning (1.1s)
+  ✓  15 [375] › e2e/pages.spec.ts:111:1 › a team test launch is labelled on its own page (860ms)
+  ✓  14 [1440] › e2e/pages.spec.ts:100:1 › create launch, with a lookalike warning (1.2s)
+  ✓  17 [1440] › e2e/pages.spec.ts:111:1 › a team test launch is labelled on its own page (989ms)
+  ✓  16 [375] › e2e/pages.spec.ts:119:1 › treasury (1.3s)
+  ✓  18 [1440] › e2e/pages.spec.ts:119:1 › treasury (1.2s)
+  ✓  19 [375] › e2e/pages.spec.ts:135:1 › docs and risks (1.2s)
+  -  21 [375] › e2e/pages.spec.ts:143:1 › keyboard: skip link and nav reach the content
+  ✓  20 [1440] › e2e/pages.spec.ts:135:1 › docs and risks (1.3s)
+  ✓  23 [1440] › e2e/pages.spec.ts:143:1 › keyboard: skip link and nav reach the content (193ms)
+  ✓  22 [375] › e2e/pages.spec.ts:154:1 › dark mode board (1.6s)
+  -  25 [375] › e2e/pages.spec.ts:162:1 › security headers: never framed, no referrer, no sniffing
+  ✓  24 [1440] › e2e/pages.spec.ts:154:1 › dark mode board (1.4s)
+  ✓  26 [1440] › e2e/pages.spec.ts:162:1 › security headers: never framed, no referrer, no sniffing (182ms)
+
+  2 skipped
+  24 passed (20.1s)
+exit 0

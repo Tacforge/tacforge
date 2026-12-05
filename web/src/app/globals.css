@@ -1,0 +1,210 @@
+/*
+ * TacForge design system (r8): a dark trading terminal. Near-black ground, hairlines instead of cards, dense
+ * tabular figures, one ember accent. Dark is the default; light is kept behind the theme toggle (data-theme="light").
+ *
+ * Rules: an 8px grid (4px only inside controls), radius at most 4px, 1px hairlines, no gradients, glow or shadows.
+ * Three faces, each with one job: a display face for headings, a sans for reading, tabular mono for every figure.
+ * Five type sizes only: --t-1 … --t-5. Every text colour meets 4.5:1 on both grounds (tests/contrast.test.ts).
+ *
+ * --accent (ember) means "act here" or "live": the primary button and live mint progress. Never decoration.
+ * --danger, a true red, is used only for the warning that the Treasury owner is not a multisig, and for trade price
+ * impact above 15% (r7). --warn, an amber, only for price impact above 5%. (The owner, 2026-12-04.)
+ */
+:root {
+  --paper: #0b0b0c;
+  --raise: #141416;
+  --ink: #ececea;
+  --mute: #9b9b96;
+  --hair: rgba(236, 236, 234, 0.1);
+  --hair-2: rgba(236, 236, 234, 0.22);
+  --accent: #ff6b21;
+  --danger: #f97066;
+  --warn: #e2a33a;
+  --on-accent: #0b0b0c;
+  --on-ink: #0b0b0c;
+  color-scheme: dark;
+
+  --s1: 4px; --s2: 8px; --s3: 8px; --s4: 16px; --s5: 24px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px;
+  --r: 2px;
+  --r-max: 4px;
+  --tap: 40px;
+  --page: 1240px;
+
+  /* The five sizes. */
+  --t-1: 12px; --t-2: 14px; --t-3: 16px; --t-4: 24px; --t-5: clamp(32px, 4.2vw, 48px);
+  --t-xs: var(--t-1); --t-s: var(--t-2); --t-m: var(--t-3); --t-l: var(--t-4); --t-xl: var(--t-4);
+  --lh: 1.5;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur: 180ms;
+}
+:root[data-theme="light"] {
+  --paper: #f4f2ee;
+  --raise: #fbfaf8;
+  --ink: #141413;
+  --mute: #5a5852;
+  --hair: rgba(20, 20, 19, 0.1);
+  --hair-2: rgba(20, 20, 19, 0.24);
+  --accent: #b23e06;
+  --danger: #b42318;
+  --warn: #855000;
+  --on-accent: #ffffff;
+  --on-ink: #fbfaf8;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: var(--t-3);
+  line-height: var(--lh);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+/* Every heading: Bricolage Grotesque Semibold, tracked -0.02em at 24px and up, 0 below so small ones don't run together. */
+h1, h2, h3, .display { font-family: var(--font-display), var(--font-sans), sans-serif; font-weight: 600; letter-spacing: -0.02em; }
+h1 { font-size: var(--t-5); line-height: 1.05; }
+h2 { font-size: var(--t-4); line-height: 32px; }
+h3 { font-size: var(--t-3); line-height: 24px; letter-spacing: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--hair-2); text-underline-offset: 3px; transition: text-decoration-color var(--dur) var(--ease); }
+a:hover { text-decoration-color: currentColor; }
+button, input, select { font: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--r); }
+
+/*
+ * Figures. Every price, amount, count and countdown is tabular mono so columns line up. In running prose a number
+ * (.num) stays in the text face.
+ */
+.num { font-variant-numeric: normal; }
+.mono, code, kbd, td.n, td .num, dd.num, .fig {
+  font-family: var(--font-mono), ui-monospace, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+code { font-size: inherit; overflow-wrap: anywhere; }
+.mute { color: var(--mute); }
+.accent { color: var(--accent); }
+.small { font-size: var(--t-2); line-height: 20px; }
+.xsmall { font-size: var(--t-1); line-height: 16px; }
+.label { font-size: var(--t-1); line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); font-weight: 500; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: var(--s4); top: -100px; padding: var(--s2) var(--s4); background: var(--ink); color: var(--on-ink); z-index: 10; }
+.skip:focus { top: var(--s2); }
+
+/* Page frame */
+.wrap { max-width: var(--page); margin: 0 auto; padding: 0 var(--s5); }
+@media (max-width: 640px) { .wrap { padding: 0 var(--s4); } }
+main.wrap { padding-top: var(--s5); padding-bottom: var(--s16); }
+.rule { border: 0; border-top: 1px solid var(--hair); margin: 0; }
+
+/*
+ * Buttons. Three kinds, one height and radius: primary (ember, the one main action on a screen), secondary
+ * (hairline), ghost (text). Disabled is the same for all.
+ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: var(--tap); padding: 0 var(--s4);
+  border: 1px solid var(--accent); border-radius: var(--r-max);
+  background: var(--accent); color: var(--on-accent);
+  font-weight: 600; font-size: var(--t-2); text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.btn:hover { background: color-mix(in srgb, var(--accent) 86%, var(--ink)); }
+.btn.secondary { background: transparent; color: var(--ink); border-color: var(--hair-2); }
+.btn.secondary:hover { border-color: var(--ink); background: transparent; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: transparent; padding: 0 var(--s2); }
+.btn.ghost:hover { background: var(--raise); }
+.btn[disabled], .btn[aria-disabled="true"], .btn[disabled]:hover, .btn[aria-disabled="true"]:hover {
+  cursor: not-allowed; background: transparent; color: var(--mute); border-color: var(--hair-2);
+}
+.btn.block { width: 100%; }
+.linkbtn { background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--hair-2); text-underline-offset: 3px; }
+
+/* Fields */
+.field { display: grid; gap: var(--s1); }
+.field > span:first-child { font-size: var(--t-2); color: var(--mute); }
+.field input, .field select {
+  min-height: var(--tap); padding: 0 var(--s3);
+  background: var(--raise); border: 1px solid var(--hair-2); border-radius: var(--r-max);
+  transition: border-color var(--dur) var(--ease);
+}
+.field input:hover:not(:disabled) { border-color: var(--mute); }
+.field input:focus-visible { outline-offset: 0; border-color: var(--ink); }
+.field input:disabled { opacity: 0.6; cursor: not-allowed; }
+.field .hint { font-size: var(--t-2); line-height: 20px; color: var(--mute); }
+
+/* Secondary detail: label/value rows on hairlines. Key figures use .stats instead. */
+.rows { border-top: 1px solid var(--hair); }
+.rows > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s1) var(--s4); padding: var(--s2) 0; border-bottom: 1px solid var(--hair); }
+.rows dt { color: var(--mute); }
+.rows dd { text-align: right; overflow-wrap: anywhere; margin-left: auto; }
+.rows.small > div { padding: 6px 0; }
+.rows.stacked > div { display: grid; gap: 0; }
+.rows.stacked dd { text-align: left; margin-left: 0; }
+
+/* Key figures: label-over-value cells on a hairline grid (the 1px gaps are the lines). Set --cols per use. */
+.stats { --cols: 4; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 1px; background: var(--hair); border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+.stats > div { background: var(--paper); padding: var(--s3) var(--s4); display: grid; gap: 2px; align-content: start; }
+.stats dt { font-size: var(--t-1); line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
+.stats dd { font-family: var(--font-mono), monospace; font-variant-numeric: tabular-nums; font-size: var(--t-3); line-height: 24px; }
+.stats dd.big { font-size: var(--t-4); line-height: 32px; }
+.stats.six { --cols: 6; }
+@media (max-width: 900px) { .stats.six { --cols: 3; } }
+@media (max-width: 640px) { .stats, .stats.six { --cols: 2; } .stats dd.big { font-size: var(--t-3); line-height: 24px; } }
+
+/* Notices: a left hairline, never a filled box, never the accent. */
+.notice { border-left: 2px solid var(--hair-2); padding: var(--s1) 0 var(--s1) var(--s3); }
+.notice strong { color: var(--ink); }
+
+/* Progress: ember only while live; ink when complete; muted when it failed. */
+.progress { height: 6px; background: var(--hair); border-radius: var(--r); overflow: hidden; }
+.progress > span { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; transition: transform 200ms var(--ease); }
+.progress.done > span { background: var(--ink); }
+.progress.off > span { background: var(--mute); }
+.progress.thin { height: 4px; }
+
+/* Status pills: shape plus word, never colour alone. */
+.pill, .status {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  font-size: var(--t-1); line-height: 20px; font-weight: 500; letter-spacing: 0.02em;
+  padding: 0 var(--s2); border: 1px solid var(--hair-2); border-radius: var(--r-max); color: var(--ink);
+}
+.status::before { content: ""; width: 6px; height: 6px; border-radius: 1px; border: 1px solid currentColor; }
+.status.minting { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.status.minting::before { background: var(--accent); border-color: var(--accent); }
+.status.graduated::before { background: var(--ink); }
+.status.graduation-pending::before { background: transparent; }
+.status.refunding, .status.deadline-passed, .status.pool-retired, .status.graduation-failed { color: var(--mute); }
+.status.refunding::before, .status.deadline-passed::before, .status.pool-retired::before, .status.graduation-failed::before { background: transparent; }
+.pill.example { color: var(--mute); border-style: dashed; }
+
+/* Checks: a glyph plus the word for screen readers. */
+.check { display: inline-flex; align-items: baseline; gap: var(--s2); }
+.check::before { font-family: var(--font-mono), monospace; font-size: var(--t-2); width: 14px; text-align: center; flex: none; }
+.check.pass::before { content: "✓"; color: var(--ink); }
+.check.fail::before { content: "✕"; color: var(--danger); }
+.check.pending::before { content: "○"; color: var(--mute); }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: var(--s3) var(--s3); border-bottom: 1px solid var(--hair); vertical-align: middle; }
+th:first-child, td:first-child { padding-left: 0; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { border-bottom-color: var(--hair-2); font-weight: 500; }
+td.n, th.n { text-align: right; }
+
+/* Loading placeholders, shaped like what will appear. */
+.skel { display: block; background: var(--raise); border-radius: var(--r); position: relative; overflow: hidden; }
+.skel::after { content: ""; position: absolute; inset: 0; background: var(--hair); animation: skel 1.2s var(--ease) infinite alternate; }
+@keyframes skel { from { opacity: 0.2; } to { opacity: 0.9; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; animation-iteration-count: 1 !important; }
+}

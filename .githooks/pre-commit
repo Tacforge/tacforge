@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Blocks commits that contain secrets: key files, .env files, or assignments of private keys / mnemonics.
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+"$root/scripts/check-gitignore.sh" >/dev/null || { echo "pre-commit: .gitignore check failed"; "$root/scripts/check-gitignore.sh"; exit 1; }
+bad=0
+while IFS= read -r f; do
+  case "$f" in
+    *.env|*.env.*) [[ "$f" == *.env.example ]] || { echo "pre-commit: refusing env file $f"; bad=1; } ;;
+    *.key|*.pem|*.p12|*.keystore|*/keystore/*|*/secrets/*|*mnemonic*) echo "pre-commit: refusing key file $f"; bad=1 ;;
+  esac
+  if [ -f "$f" ] && git diff --cached -U0 -- "$f" | grep -E '^\+' | grep -qiE '(PRIVATE_KEY|MNEMONIC|SEED_PHRASE|SECRET_KEY)[A-Z_]*["'"'"']?[[:space:]]*[:=][[:space:]]*["'"'"']?(0x)?[0-9a-fA-F]{64}'; then
+    echo "pre-commit: $f appears to contain a private key assignment"; bad=1
+  fi
+done < <(git diff --cached --name-only --diff-filter=ACM)
+exit $bad

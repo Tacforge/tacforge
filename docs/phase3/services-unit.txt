@@ -1,0 +1,65 @@
+ RUN  v5.1.2 ~/tacforge/services
+stderr | test/unit/monitor.test.ts > Alerter > dedupes within the cooldown, repeats critical every 10 minutes, and re-fires after clear
+{"t":"2026-12-05T01:03:52.557Z","level":"warn","msg":"ALERT W","key":"[redacted]","detail":"d"}
+stderr | test/unit/monitor.test.ts > Alerter > dedupes within the cooldown, repeats critical every 10 minutes, and re-fires after clear
+{"t":"2026-12-05T01:03:52.558Z","level":"error","msg":"ALERT C","key":"[redacted]","detail":"d"}
+stderr | test/unit/monitor.test.ts > Alerter > dedupes within the cooldown, repeats critical every 10 minutes, and re-fires after clear
+{"t":"2026-12-05T01:03:52.558Z","level":"error","msg":"ALERT C","key":"[redacted]","detail":"d"}
+stderr | test/unit/monitor.test.ts > Alerter > dedupes within the cooldown, repeats critical every 10 minutes, and re-fires after clear
+{"t":"2026-12-05T01:03:52.558Z","level":"warn","msg":"ALERT W","key":"[redacted]","detail":"d"}
+stdout | test/unit/monitor.test.ts > Alerter > survives a failing webhook
+{"t":"2026-12-05T01:03:52.558Z","level":"info","msg":"ALERT t","key":"[redacted]","detail":"d"}
+stderr | test/unit/monitor.test.ts > Alerter > survives a failing webhook
+{"t":"2026-12-05T01:03:52.559Z","level":"warn","msg":"alert webhook failed","err":"down"}
+ ✓ test/unit/monitor.test.ts > monitor rules > is quiet for a healthy launch 1ms
+ ✓ test/unit/monitor.test.ts > monitor rules > pages on Tacit pool retirement 0ms
+ ✓ test/unit/monitor.test.ts > monitor rules > pages when the escrow can't cover refunds (G4) 0ms
+ ✓ test/unit/monitor.test.ts > monitor rules > pages on more than 525 mints (G4) 0ms
+ ✓ test/unit/monitor.test.ts > monitor rules > pages when locked LP shares are missing (G6) 0ms
+ ✓ test/unit/monitor.test.ts > monitor rules > reports graduation, failure and deadlines 0ms
+ ✓ test/unit/monitor.test.ts > monitor rules > warns when the graduation bounty is below gas cost near graduation 0ms
+ ✓ test/unit/monitor.test.ts > monitor rules > warns when a bot wallet runs low 0ms
+ ✓ test/unit/monitor.test.ts > Alerter > dedupes within the cooldown, repeats critical every 10 minutes, and re-fires after clear 2ms
+ ✓ test/unit/monitor.test.ts > Alerter > survives a failing webhook 0ms
+ ✓ test/unit/recipe.test.ts > vetRecipe > accepts a TacForge mint plus a TAC tip 2ms
+ ✓ test/unit/recipe.test.ts > vetRecipe > rejects: non-TAC exit 0ms
+ ✓ test/unit/recipe.test.ts > vetRecipe > rejects: deadline too soon 0ms
+ ✓ test/unit/recipe.test.ts > vetRecipe > rejects: no tip 0ms
+ ✓ test/unit/recipe.test.ts > vetRecipe > rejects: no mint 0ms
+ ✓ test/unit/recipe.test.ts > vetRecipe > rejects: unknown target 0ms
+ ✓ test/unit/recipe.test.ts > vetRecipe > rejects: wrong function on a launch 0ms
+ ✓ test/unit/recipe.test.ts > vetRecipe > rejects: wrong function on the activator 0ms
+ ✓ test/unit/recipe.test.ts > vetRecipe > rejects: tip not pushed 0ms
+ ✓ test/unit/recipe.test.ts > vetRecipe > rejects: mint pushes TAC 0ms
+ ✓ test/unit/recipe.test.ts > vetRecipe > rejects: sends ETH 0ms
+ ✓ test/unit/recipe.test.ts > vetRecipe > rejects: recipient is the activator 0ms
+stdout | test/unit/relayer.test.ts > Relayer > relays a valid mint, charging the priced fee rather than the signed maximum
+{"t":"2026-12-05T01:03:52.575Z","level":"info","msg":"relayed","action":"mintBySig","target":"0x00000000000000000000000000000000000000B1","txHash":"0x1111111111111111111111111111111111111111111111111111111111111111","relayerFee":"168000000000000000","credit":"0","gas":"100000"}
+stdout | test/unit/relayer.test.ts > Relayer > charges less on the graduating mint, because the relayer receives the 1 TAC bounty
+{"t":"2026-12-05T01:03:52.579Z","level":"info","msg":"relayed","action":"mintBySig","target":"0x00000000000000000000000000000000000000B1","txHash":"0x1111111111111111111111111111111111111111111111111111111111111111","relayerFee":"200000000000000000","credit":"1000000000000000000","gas":"960000"}
+ ✓ test/unit/shared.test.ts > config > keeps experimental features off by default 3ms
+ ✓ test/unit/shared.test.ts > config > never exposes the bot key in the config object 0ms
+ ✓ test/unit/shared.test.ts > config > names bad variables without echoing their values 1ms
+ ✓ test/unit/shared.test.ts > log scrubbing > redacts 32-byte hex anywhere except under hash/id keys, and drops secret-named keys 0ms
+ ✓ test/unit/shared.test.ts > feeInTac > prices gas in TAC with the margin, rounding up 0ms
+ ✓ test/unit/shared.test.ts > feeInTac > matches the bounty sizing in SPEC §2.4: 1 TAC covers ~388k gas up to ~2.35 gwei 0ms
+ ✓ test/unit/shared.test.ts > SerialQueue > runs jobs one at a time in order, even when one fails 19ms
+ ✓ test/unit/shared.test.ts > SerialQueue > refuses work beyond its depth 21ms
+ ✓ test/unit/shared.test.ts > RateLimiter > allows `limit` hits per window per key 0ms
+stdout | test/unit/relayer.test.ts > Relayer > won't relay the same authorisation twice at once
+{"t":"2026-12-05T01:03:52.603Z","level":"info","msg":"relayed","action":"mintBySig","target":"0x00000000000000000000000000000000000000B1","txHash":"0x1111111111111111111111111111111111111111111111111111111111111111","relayerFee":"168000000000000000","credit":"0","gas":"100000"}
+ ✓ test/unit/relayer.test.ts > Relayer > relays a valid mint, charging the priced fee rather than the signed maximum 22ms
+ ✓ test/unit/relayer.test.ts > Relayer > charges less on the graduating mint, because the relayer receives the 1 TAC bounty 2ms
+ ✓ test/unit/relayer.test.ts > Relayer > refuses when the experimental switch is off 1ms
+ ✓ test/unit/relayer.test.ts > Relayer > refuses: fee too low 2ms
+ ✓ test/unit/relayer.test.ts > Relayer > refuses: gas above cap 2ms
+ ✓ test/unit/relayer.test.ts > Relayer > refuses: unknown launch 1ms
+ ✓ test/unit/relayer.test.ts > Relayer > refuses: nonce used 2ms
+ ✓ test/unit/relayer.test.ts > Relayer > refuses: deadline too soon 1ms
+ ✓ test/unit/relayer.test.ts > Relayer > refuses a signature from someone other than the payer 2ms
+ ✓ test/unit/relayer.test.ts > Relayer > won't relay the same authorisation twice at once 14ms
+ ✓ test/unit/relayer.test.ts > relayer HTTP > validates input, rate-limits and maps errors 25ms
+ Test Files  4 passed (4)
+      Tests  42 passed (42)
+   Start at  20:03:52
+   Duration  391ms (import 82%, tests 14%, transform 4%, worker 1%)

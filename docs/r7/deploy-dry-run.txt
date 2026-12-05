@@ -1,0 +1,41 @@
+# Deploy.s.sol dry run on a mainnet fork, 2026-12-05T04:37:24Z. No --broadcast. Treasury owner: the owner's Safe 0xA18526e8816f201d29934cBAaAF6731EfFD0668E. Sender: a stand-in address (the real deployer isn't created yet).
+Compiling 31 files with Solc 0.8.30
+Solc 0.8.30 finished in 820.68ms
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to pure
+   --> src/TacForgeMint.sol:325:5:
+    |
+325 |     function refundQuote(uint256 amount) public view returns (uint256) {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Script ran successfully.
+
+== Return ==
+d: struct Deploy.Deployed Deployed({ treasury: 0x9B137463d4E7986D7f535f9B79e28b4EF1938E9b, factory: 0x2387b3383E89c164781d173B7Aa14d9c46eD2642, activator: 0x22bc2df58D96CBc5f2599f2C25D1E565974749EE })
+
+== Logs ==
+  Treasury           0x9B137463d4E7986D7f535f9B79e28b4EF1938E9b
+  TacForgeFactory    0x2387b3383E89c164781d173B7Aa14d9c46eD2642
+  TacForgeActivator  0x22bc2df58D96CBc5f2599f2C25D1E565974749EE
+  Treasury owner     0xA18526e8816f201d29934cBAaAF6731EfFD0668E
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 1
+
+Estimated gas price: 1.921044528 gwei
+
+Estimated total gas used for script: 7380591
+
+Estimated amount required: 0.014178443953956048 ETH
+
+==========================
+
+SIMULATION COMPLETE. To broadcast these transactions, add --broadcast and wallet configuration(s) to the previous command. See forge script --help for more.
+
+Transactions saved to: ~/tacforge/contracts/broadcast/Deploy.s.sol/1/dry-run/run-latest.json
+
+Sensitive values saved to: ~/tacforge/contracts/cache/Deploy.s.sol/1/dry-run/run-latest.json
+

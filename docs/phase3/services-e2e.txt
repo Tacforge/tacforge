@@ -1,0 +1,25 @@
+ RUN  v5.1.2 ~/tacforge/services
+ ✓ test/integration/e2e.test.ts > TacForge end to end on a local mainnet fork > refuses to broadcast to a chain-id-1 node without the written acknowledgement 1613ms
+ ✓ test/integration/e2e.test.ts > TacForge end to end on a local mainnet fork > deploys to a local chain and wires everything to Tacit 1697ms
+stdout | test/integration/e2e.test.ts > TacForge end to end on a local mainnet fork > a creator with no ETH launches through the relayer
+{"t":"2026-12-05T01:03:58.724Z","level":"info","msg":"relayed","action":"createLaunchBySig","target":"0x7C43fc097c1f3E0531B82Ded2b415321A78c91C4","txHash":"0x62c5338cad7c17fea20b8d10123f595aa3d0e84f74279a768c4f42302a00ec60","relayerFee":"7652777448835807574","credit":"0","gas":"2830584"}
+stdout | test/integration/e2e.test.ts > TacForge end to end on a local mainnet fork > a creator with no ETH launches through the relayer
+relayed launch with permit: 2828524 gas, fee 7652777448835807574 TAC-wei
+ ✓ test/integration/e2e.test.ts > TacForge end to end on a local mainnet fork > a creator with no ETH launches through the relayer 435ms
+stdout | test/integration/e2e.test.ts > TacForge end to end on a local mainnet fork > a user with no ETH mints through the relayer HTTP API
+{"t":"2026-12-05T01:03:59.024Z","level":"info","msg":"relayed","action":"mintBySig","target":"0x01Dfa488FA87E15c9ad3b73111D4b1122A31628e","txHash":"0x1e50b7dfc4848033b9c34b7129cd5be14f28b380565da3c1d68ea47f67e18df0","relayerFee":"642194479094617157","credit":"0","gas":"238149"}
+stdout | test/integration/e2e.test.ts > TacForge end to end on a local mainnet fork > a user with no ETH mints through the relayer HTTP API
+relayed first mint with permit: 235970 gas, fee 642194479094617157 TAC-wei
+ ✓ test/integration/e2e.test.ts > TacForge end to end on a local mainnet fork > a user with no ETH mints through the relayer HTTP API 385ms
+stdout | test/integration/e2e.test.ts > TacForge end to end on a local mainnet fork > the activator bot runs a private-path recipe through Tacit's real router
+{"t":"2026-12-05T01:03:59.120Z","level":"info","msg":"exit accepted","escrow":"0xb6EcD364cC128ef7cc373178689ce49C0400e2D4","promisedTip":"1500000000000000000"}
+stdout | test/integration/e2e.test.ts > TacForge end to end on a local mainnet fork > the activator bot runs a private-path recipe through Tacit's real router
+{"t":"2026-12-05T01:03:59.476Z","level":"info","msg":"activation sent","escrow":"0xb6EcD364cC128ef7cc373178689ce49C0400e2D4","txHash":"0xf0a8b72893c31840ed3ba42a6b95f85e7935355fce9647c7dd98e627f26ce71c","tip":"1500000000000000000","gas":"281653"}
+stdout | test/integration/e2e.test.ts > TacForge end to end on a local mainnet fork > the activator bot runs a private-path recipe through Tacit's real router
+{"t":"2026-12-05T01:03:59.517Z","level":"info","msg":"exit done","escrow":"0xb6EcD364cC128ef7cc373178689ce49C0400e2D4"}
+ ✓ test/integration/e2e.test.ts > TacForge end to end on a local mainnet fork > the activator bot runs a private-path recipe through Tacit's real router 417ms
+ ✓ test/integration/e2e.test.ts > TacForge end to end on a local mainnet fork > the monitor reads the launch and raises no critical alert 37ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  20:03:52
+   Duration  6.63s (tests 96%, import 4%)

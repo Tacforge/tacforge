@@ -1,0 +1,44 @@
+{
+  "rules": "today's mainnet rules (anvil fork of mainnet, foundry 1.5.1)",
+  "forkBlock": "26567448",
+  "results": {
+    "create a launch": {
+      "gas": "522550",
+      "note": "sent with the node's estimate (529435)"
+    },
+    "mint: a wallet's first mint": {
+      "gas": "153823",
+      "note": "sent with the node's estimate (162947)"
+    },
+    "mint: a repeat mint (typical)": {
+      "gas": "82635"
+    },
+    "graduating mint (1,050th), wallet estimate": {
+      "gas": "484429",
+      "note": "sent with the node's estimate (2668475); events: Minted, GraduationBountyPaid, Graduated"
+    },
+    "buy (10 TAC)": {
+      "gas": "149517",
+      "note": "sent with the node's estimate (180125)"
+    },
+    "sell 100%": {
+      "gas": "144079",
+      "note": "sent with the node's estimate (182900)"
+    },
+    "graduating mint while the AMM reverts": {
+      "gas": "205422"
+    },
+    "retryGraduation": {
+      "gas": "432674",
+      "note": "sent with the node's estimate (2573466)"
+    },
+    "refund (the first, which opens refunds)": {
+      "gas": "94810",
+      "note": "sent with the node's estimate (110659)"
+    },
+    "refund (a later one)": {
+      "gas": "61656",
+      "note": "sent with the node's estimate (80039)"
+    }
+  }
+}

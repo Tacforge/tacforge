@@ -1,0 +1,14 @@
+
+> @tacforge/services@0.1.0 test ~/tacforge/services
+> vitest run test/unit
+
+
+ RUN  v5.1.2 ~/tacforge/services
+
+
+ Test Files  5 passed (5)
+      Tests  57 passed (57)
+   Start at  22:45:30
+   Duration  469ms (import 84%, tests 11%, transform 4%, worker 1%)
+
+exit 0

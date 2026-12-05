@@ -1,0 +1,34 @@
+No files changed, compilation skipped
+Script ran successfully.
+
+== Return ==
+d: struct Deploy.Deployed Deployed({ treasury: 0x9B137463d4E7986D7f535f9B79e28b4EF1938E9b, factory: 0x7bBCFa8c109B0a6888d3329a6B762Ad4782e0B26, activator: 0x48c33395391C097df9c9aA887a40f1b47948D393 })
+
+== Logs ==
+  Treasury                0x9B137463d4E7986D7f535f9B79e28b4EF1938E9b
+  TacForgeMint impl       0x2387b3383E89c164781d173B7Aa14d9c46eD2642
+  TacForgeToken impl      0x22bc2df58D96CBc5f2599f2C25D1E565974749EE
+  TacForgeFactory         0x7bBCFa8c109B0a6888d3329a6B762Ad4782e0B26
+  TacForgeActivator       0x48c33395391C097df9c9aA887a40f1b47948D393
+  Treasury owner          0xA18526e8816f201d29934cBAaAF6731EfFD0668E
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 1
+
+Estimated gas price: 3.0522978 gwei
+
+Estimated total gas used for script: 7287631
+
+Estimated amount required: 0.0222440200685118 ETH
+
+==========================
+
+SIMULATION COMPLETE. To broadcast these transactions, add --broadcast and wallet configuration(s) to the previous command. See forge script --help for more.
+
+Transactions saved to: ~/tacforge/contracts/broadcast/Deploy.s.sol/1/dry-run/run-latest.json
+
+Sensitive values saved to: ~/tacforge/contracts/cache/Deploy.s.sol/1/dry-run/run-latest.json
+

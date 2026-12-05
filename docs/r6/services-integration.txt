@@ -1,0 +1,14 @@
+
+> @tacforge/services@0.1.0 test:integration ~/tacforge/services
+> vitest run test/integration
+
+
+ RUN  v5.1.2 ~/tacforge/services
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  22:45:31
+   Duration  5.11s (tests 94%, import 6%)
+
+exit 0

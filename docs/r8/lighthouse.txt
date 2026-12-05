@@ -1,0 +1,21 @@
+Lighthouse 13, local PREVIEW=1 production build, 2026-12-05
+/                                                    mobile   perf 97 a11y 100 bp 100
+/                                                    desktop  perf 100 a11y 100 bp 100
+/launch/0x000000000000000000000000000000000000E010   mobile   perf 100 a11y 100 bp 100
+/launch/0x000000000000000000000000000000000000E010   desktop  perf 100 a11y 100 bp 100
+/launch/0x000000000000000000000000000000000000E012   mobile   perf 100 a11y 100 bp 100
+/launch/0x000000000000000000000000000000000000E012   desktop  perf 100 a11y 100 bp 100
+/launch/0x000000000000000000000000000000000000e014   mobile   perf 100 a11y 100 bp 100
+/launch/0x000000000000000000000000000000000000e014   desktop  perf 100 a11y 100 bp 100
+/create                                              mobile   perf 100 a11y 100 bp 100
+/create                                              desktop  perf 100 a11y 100 bp 100
+/treasury                                            mobile   perf 99 a11y 100 bp 100
+/treasury                                            desktop  perf 98 a11y 100 bp 100
+/docs                                                mobile   perf 100 a11y 100 bp 100
+/docs                                                desktop  perf 100 a11y 100 bp 100
+/faq                                                 mobile   perf 100 a11y 100 bp 100
+/faq                                                 desktop  perf 100 a11y 100 bp 100
+/risks                                               mobile   perf 100 a11y 100 bp 100
+/risks                                               desktop  perf 100 a11y 100 bp 100
+live / mobile perf 100 a11y 100 bp 100
+live /launch/0x000000000000000000000000000000000000E012 mobile perf 96 a11y 100 bp 100

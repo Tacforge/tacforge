@@ -1,0 +1,368 @@
+No files changed, compilation skipped
+
+Ran 4 tests for test/Security.t.sol:ReentrancyTest
+[PASS] test_G9_factoryCannotBeReentered() (gas: 2873257)
+[PASS] test_G9_mintCannotBeReentered() (gas: 337679)
+[PASS] test_G9_refundCannotBeReentered() (gas: 483548)
+[PASS] test_G9_treasuryWithdrawCannotBeReentered() (gas: 701250)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 4.90ms (999.08µs CPU time)
+
+Ran 7 tests for test/Security.t.sol:ActivatorTest
+[PASS] test_G9_activatorHasNoOrigin() (gas: 435368)
+[PASS] test_activateCannotBeReentered() (gas: 76495)
+[PASS] test_activatorRunsRecipeAndPaysTipToBot() (gas: 294828)
+[PASS] test_badRefundAddressRejected() (gas: 119911)
+[PASS] test_constructorRejectsZero() (gas: 157574)
+[PASS] test_directRouterActivationReturnsTipToUser() (gas: 250018)
+[PASS] test_zeroTipAndNoopCredit() (gas: 261196)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 6.27ms (1.75ms CPU time)
+
+Ran 13 tests for test/Gasless.t.sol:GaslessTest
+[PASS] test_G12_createLaunchBySig_creatorNeedsNoEth() (gas: 2750105)
+[PASS] test_G12_createLaunchBySig_guards() (gas: 2905055)
+[PASS] test_G12_digestMatchesStandardEip712() (gas: 24719)
+[PASS] test_G12_expiredSignatureRejected() (gas: 71221)
+[PASS] test_G12_mintBySigWithPermit_noApprovalTxNoEth() (gas: 336573)
+[PASS] test_G12_mintBySig_permitFrontRunStillWorks() (gas: 356553)
+[PASS] test_G12_refundBySig_feeComesOutOfPayout() (gas: 479223)
+[PASS] test_G12_refundBySig_guards() (gas: 749379)
+[PASS] test_G12_relayerCannotChargeMoreThanSigned() (gas: 177164)
+[PASS] test_G12_relayerCannotRedirectTheTokens() (gas: 206889)
+[PASS] test_G12_signatureCannotBeReplayed() (gas: 346517)
+[PASS] test_G12_signatureForOneLaunchDoesNotWorkOnAnother() (gas: 2888127)
+[PASS] test_G12_wrongSignerRejected() (gas: 204381)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 17.06ms (13.21ms CPU time)
+
+Ran 6 tests for test/fork/MainnetFork.t.sol:MainnetForkTest
+[PASS] test_fork_fullCycle_launchMintGraduateSwapWrap() (gas: 94963914)
+[PASS] test_fork_lpSharesBelongToMintContract() (gas: 93988879)
+[PASS] test_fork_permit2CannotMoveEscrowedTac() (gas: 2898808)
+[PASS] test_fork_retirementOpensRefunds() (gas: 3923608)
+[PASS] test_fork_routerRecipeMintsViaActivator() (gas: 3037982)
+[PASS] test_fork_tacitStateIsAsCited() (gas: 17120)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 752.30ms (492.20ms CPU time)
+
+Ran 4 tests for test/Fuzz.t.sol:TransferLockFuzzTest
+[PASS] testFuzz_freeAfterGraduation(uint16,address,uint256) (runs: 1000, μ: 83301, ~: 84150)
+[PASS] testFuzz_lockedBeforeGraduation(uint8,address,uint256) (runs: 1000, μ: 115113, ~: 115200)
+[PASS] testFuzz_lockedTransferToPoolUsesTheG10Error(uint8,uint256) (runs: 1000, μ: 36306, ~: 36341)
+[PASS] testFuzz_returnToMintAlwaysAllowed(uint8,uint256) (runs: 1000, μ: 51033, ~: 51231)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 753.33ms (366.02ms CPU time)
+
+Ran 47 tests for test/Guarantees.t.sol:GuaranteesTest
+[PASS] test_G10_wrapRevertsBeforeGraduation() (gas: 368293)
+[PASS] test_G10_wrapWorksAfterGraduation() (gas: 97649041)
+[PASS] test_G11_noContractValidatesSignatures() (gas: 22744)
+[PASS] test_G13_anyoneOpensRefundsAfterDeadline_once() (gas: 139925)
+[PASS] test_G13_cannotOpenRefundsBeforeDeadlineWithoutRetirement() (gas: 335648)
+[PASS] test_G13_cannotRefundMoreThanHeld() (gas: 379755)
+[PASS] test_G13_mintOnTheDeadlineSecondStillWorks() (gas: 259886)
+[PASS] test_G13_noMintAfterDeadline() (gas: 165332)
+[PASS] test_G13_noMintOnceRefundsOpen() (gas: 240001)
+[PASS] test_G13_noRefundBeforeFailureOrAfterGraduation() (gas: 97726581)
+[PASS] test_G13_partialRefundsAddUp() (gas: 525743)
+[PASS] test_G13_poolRetirementOpensRefundsImmediatelyAndStopsMints() (gas: 969632)
+[PASS] test_G13_refundReturnsFullPriceAndFeeToEveryMinter() (gas: 12981153)
+[PASS] test_G13_zeroRefundReverts() (gas: 57610)
+[PASS] test_G14_cannotBeRelockedAfterGraduation() (gas: 97699396)
+[PASS] test_G14_refundStillWorksWhileLocked() (gas: 407244)
+[PASS] test_G14_tokenHasNoPermit2Default() (gas: 8202)
+[PASS] test_G14_transferBetweenHoldersRevertsBeforeGraduation() (gas: 384360)
+[PASS] test_G14_transfersWorkAfterGraduation() (gas: 97702915)
+[PASS] test_G15_everyFeeLandsInTreasury_creatorGetsNothing() (gas: 97593138)
+[PASS] test_G15_feesStayEscrowedUntilGraduation() (gas: 18582375)
+[PASS] test_G1_supplyIsExactly21MillionAllHeldByMintContract() (gas: 22631)
+[PASS] test_G1_supplyUnchangedAcrossGraduation() (gas: 97560997)
+[PASS] test_G1_supplyUnchangedAcrossRefunds() (gas: 3058288)
+[PASS] test_G1_tokenHasNoMintOrBurnEntryPoint() (gas: 101384)
+[PASS] test_G2_creatorMintsAtTheSamePriceAsEveryone() (gas: 467400)
+[PASS] test_G2_creatorStartsWithNoTokens() (gas: 17511)
+[PASS] test_G2_mintTakesNoAmount() (gas: 27798)
+[PASS] test_G3_noAdminEntryPointsOnTokenOrMint() (gas: 504763)
+[PASS] test_G3_noDelegatecallOrSelfdestruct() (gas: 36789384)
+[PASS] test_G3_onlyMintContractCanUnlockToken() (gas: 79052)
+[PASS] test_G4_escrowHoldsExactlyPriceAndFeePerMint() (gas: 6917892)
+[PASS] test_G4_mintCountNeverExceedsCap() (gas: 97697170)
+[PASS] test_G5_graduatesExactlyOnceInTheLastMint() (gas: 97776647)
+[PASS] test_G5_graduatesIntoAPreCreatedEmptySlot() (gas: 97664916)
+[PASS] test_G5_lastMintRevertsIfPoolWasPreSeeded_thenLaunchRefunds() (gas: 97983396)
+[PASS] test_G5_poolOpensAtSpecPriceAndReserves() (gas: 97611211)
+[PASS] test_G6_mintContractExposesNoLiquidityMovingFunction() (gas: 97680338)
+[PASS] test_G6_noOneCanRemoveTheLockedLiquidity() (gas: 97672770)
+[PASS] test_G7_treasuryAddressIsImmutableEverywhere() (gas: 15390)
+[PASS] test_G7_treasuryOnlyOwnerCanWithdraw() (gas: 137242)
+[PASS] test_G7_treasuryOwnershipCannotBeRenounced() (gas: 39197)
+[PASS] test_G8_badRecipientsRejected() (gas: 272985)
+[PASS] test_G8_everyMintIsExactly20000() (gas: 5479235)
+[PASS] test_G8_oneMintEachOnTwoLaunchesInOneTransactionIsAllowed() (gas: 3270339)
+[PASS] test_G8_secondMintInTheSameTransactionReverts() (gas: 508618)
+[PASS] test_G9_noTxOrigin() (gas: 18656572)
+Suite result: ok. 47 passed; 0 failed; 0 skipped; finished in 2.28s (5.20s CPU time)
+
+Ran 6 tests for test/Invariant.t.sol:InvariantEarly
+[PASS] invariant_G13_noOneRefundedMoreThanPaid() (runs: 128, calls: 8192, reverts: 0)
+
+╭----------+----------------+-------+---------+----------╮
+| Contract | Selector       | Calls | Reverts | Discards |
++========================================================+
+| Handler  | mint           | 1230  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | openRefunds    | 1166  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | refund         | 1163  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | retire         | 1145  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transfer       | 1207  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transferToPool | 1137  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | warp           | 1144  | 0       | 0        |
+╰----------+----------------+-------+---------+----------╯
+
+[PASS] invariant_G14_noTransferWhileLocked() (runs: 128, calls: 8192, reverts: 0)
+
+╭----------+----------------+-------+---------+----------╮
+| Contract | Selector       | Calls | Reverts | Discards |
++========================================================+
+| Handler  | mint           | 1142  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | openRefunds    | 1212  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | refund         | 1164  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | retire         | 1138  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transfer       | 1163  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transferToPool | 1200  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | warp           | 1173  | 0       | 0        |
+╰----------+----------------+-------+---------+----------╯
+
+[PASS] invariant_G1_supplyConstant() (runs: 128, calls: 8192, reverts: 0)
+
+╭----------+----------------+-------+---------+----------╮
+| Contract | Selector       | Calls | Reverts | Discards |
++========================================================+
+| Handler  | mint           | 1176  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | openRefunds    | 1174  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | refund         | 1180  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | retire         | 1185  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transfer       | 1173  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transferToPool | 1178  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | warp           | 1126  | 0       | 0        |
+╰----------+----------------+-------+---------+----------╯
+
+[PASS] invariant_G4_escrowCoversEveryRefund() (runs: 128, calls: 8192, reverts: 0)
+
+╭----------+----------------+-------+---------+----------╮
+| Contract | Selector       | Calls | Reverts | Discards |
++========================================================+
+| Handler  | mint           | 1168  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | openRefunds    | 1129  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | refund         | 1260  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | retire         | 1196  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transfer       | 1129  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transferToPool | 1133  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | warp           | 1177  | 0       | 0        |
+╰----------+----------------+-------+---------+----------╯
+
+[PASS] invariant_G4_mintCountCapped() (runs: 128, calls: 8192, reverts: 0)
+
+╭----------+----------------+-------+---------+----------╮
+| Contract | Selector       | Calls | Reverts | Discards |
++========================================================+
+| Handler  | mint           | 1150  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | openRefunds    | 1189  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | refund         | 1221  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | retire         | 1162  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transfer       | 1195  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transferToPool | 1127  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | warp           | 1148  | 0       | 0        |
+╰----------+----------------+-------+---------+----------╯
+
+[PASS] invariant_G5_graduationAtMostOnceAndConsistent() (runs: 128, calls: 8192, reverts: 0)
+
+╭----------+----------------+-------+---------+----------╮
+| Contract | Selector       | Calls | Reverts | Discards |
++========================================================+
+| Handler  | mint           | 1138  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | openRefunds    | 1190  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | refund         | 1151  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | retire         | 1189  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transfer       | 1209  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transferToPool | 1144  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | warp           | 1171  | 0       | 0        |
+╰----------+----------------+-------+---------+----------╯
+
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 2.50s (6.95s CPU time)
+
+Ran 10 tests for test/Security.t.sol:FactoryTest
+[PASS] test_constructorRejectsBadConfig() (gas: 3127192)
+[PASS] test_launchFeeGoesToTreasury() (gas: 2732256)
+[PASS] test_launchRecordsAndEvent() (gas: 2796492)
+[PASS] test_launchWithoutFeeReverts() (gas: 63036)
+[PASS] test_mintConstructorRejectsBadConfig() (gas: 1184779)
+[PASS] test_nameRules() (gas: 6070669)
+[PASS] test_symbolAndUriRules() (gas: 3022532)
+[PASS] test_tokenConstructorRejectsZeroPool() (gas: 203652)
+[PASS] test_v0_launchCapIs25() (gas: 66212749)
+[PASS] test_v0_priceBoundsAndStep() (gas: 8716564)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 2.59s (10.98ms CPU time)
+
+Ran 4 tests for test/Fuzz.t.sol:MintRefundFuzzTest
+[PASS] testFuzz_graduationOpensAtMintPrice(uint256) (runs: 12, μ: 100286027, ~: 100287162)
+[PASS] testFuzz_mintMath(uint256,uint8) (runs: 1000, μ: 5359992, ~: 4657623)
+[PASS] testFuzz_refundMath(uint256,uint8,uint256) (runs: 1000, μ: 7129006, ~: 5333146)
+[PASS] testFuzz_refundQuoteIsSuperadditiveAndBounded(uint256,uint256,uint256) (runs: 1000, μ: 2740676, ~: 2740766)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 2.89s (7.57s CPU time)
+
+Ran 6 tests for test/Invariant.t.sol:InvariantNearGraduation
+[PASS] invariant_G13_noOneRefundedMoreThanPaid() (runs: 128, calls: 8192, reverts: 0)
+
+╭----------+----------------+-------+---------+----------╮
+| Contract | Selector       | Calls | Reverts | Discards |
++========================================================+
+| Handler  | mint           | 1151  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | openRefunds    | 1159  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | refund         | 1167  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | retire         | 1117  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transfer       | 1155  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transferToPool | 1213  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | warp           | 1230  | 0       | 0        |
+╰----------+----------------+-------+---------+----------╯
+
+[PASS] invariant_G14_noTransferWhileLocked() (runs: 128, calls: 8192, reverts: 0)
+
+╭----------+----------------+-------+---------+----------╮
+| Contract | Selector       | Calls | Reverts | Discards |
++========================================================+
+| Handler  | mint           | 1190  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | openRefunds    | 1133  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | refund         | 1152  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | retire         | 1155  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transfer       | 1198  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transferToPool | 1236  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | warp           | 1128  | 0       | 0        |
+╰----------+----------------+-------+---------+----------╯
+
+[PASS] invariant_G1_supplyConstant() (runs: 128, calls: 8192, reverts: 0)
+
+╭----------+----------------+-------+---------+----------╮
+| Contract | Selector       | Calls | Reverts | Discards |
++========================================================+
+| Handler  | mint           | 1179  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | openRefunds    | 1190  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | refund         | 1125  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | retire         | 1158  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transfer       | 1159  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transferToPool | 1173  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | warp           | 1208  | 0       | 0        |
+╰----------+----------------+-------+---------+----------╯
+
+[PASS] invariant_G4_escrowCoversEveryRefund() (runs: 128, calls: 8192, reverts: 0)
+
+╭----------+----------------+-------+---------+----------╮
+| Contract | Selector       | Calls | Reverts | Discards |
++========================================================+
+| Handler  | mint           | 1143  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | openRefunds    | 1165  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | refund         | 1173  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | retire         | 1182  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transfer       | 1159  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transferToPool | 1197  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | warp           | 1173  | 0       | 0        |
+╰----------+----------------+-------+---------+----------╯
+
+[PASS] invariant_G4_mintCountCapped() (runs: 128, calls: 8192, reverts: 0)
+
+╭----------+----------------+-------+---------+----------╮
+| Contract | Selector       | Calls | Reverts | Discards |
++========================================================+
+| Handler  | mint           | 1197  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | openRefunds    | 1160  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | refund         | 1117  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | retire         | 1086  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transfer       | 1231  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transferToPool | 1169  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | warp           | 1232  | 0       | 0        |
+╰----------+----------------+-------+---------+----------╯
+
+[PASS] invariant_G5_graduationAtMostOnceAndConsistent() (runs: 128, calls: 8192, reverts: 0)
+
+╭----------+----------------+-------+---------+----------╮
+| Contract | Selector       | Calls | Reverts | Discards |
++========================================================+
+| Handler  | mint           | 1220  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | openRefunds    | 1191  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | refund         | 1143  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | retire         | 1135  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transfer       | 1164  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | transferToPool | 1162  | 0       | 0        |
+|----------+----------------+-------+---------+----------|
+| Handler  | warp           | 1177  | 0       | 0        |
+╰----------+----------------+-------+---------+----------╯
+
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 2.91s (6.72s CPU time)
+
+Ran 10 test suites in 2.92s (14.71s CPU time): 107 tests passed, 0 failed, 0 skipped (107 total tests)

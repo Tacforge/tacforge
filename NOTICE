@@ -1,0 +1,41 @@
+TacForge
+Copyright (c) 2026 Finn5581 and the TacForge contributors. MIT License (see LICENSE).
+
+TacForge is built on Tacit. It is a community project, not an official Tacit product.
+
+This repository contains third-party material, listed below with its licence. Each keeps its own copyright notice.
+
+1. Tacit (https://github.com/z0r0z/tacit), commit f8af997f
+   Copyright (c) 2026 ross. MIT License.
+   - web/src/vendor/tacit/confidential-router.js: copied unchanged (byte-for-byte), with Tacit's LICENSE alongside
+     it in web/src/vendor/tacit/LICENSE.
+   - contracts/src/interfaces/ITacit.sol: function signatures copied from Tacit's ConfidentialPool.sol,
+     TacitPublicAmm.sol and ConfidentialRouter.sol (all MIT).
+   - contracts/test/mocks/Mocks.sol: test stand-ins for Tacit's pool, public AMM and router; some lines are adapted
+     from Tacit's MIT source.
+   - Function signatures (ABIs) of Tacit's contracts, written by hand in web/src/lib and services/src to call them.
+   Not used: Tacit's GPL-3.0 proof verifiers (Groth16Verifier.sol, TransactVerifier.sol). No TacForge file copies,
+   imports or links them. Tacit's source is kept locally in ref/ for reference only and is not part of this repository.
+
+2. Solady (https://github.com/vectorized/solady), v0.1.26
+   Copyright (c) 2022-2025 Solady. MIT License.
+   Git submodule at contracts/lib/solady, compiled into the contracts. Not modified.
+
+3. forge-std (https://github.com/foundry-rs/forge-std)
+   MIT OR Apache-2.0. Git submodule at contracts/lib/forge-std, used by tests and scripts only.
+
+4. Fonts, bundled with the site under the SIL Open Font License 1.1:
+   - Schibsted Grotesk, Copyright 2023 The Schibsted-Grotesk Project Authors.
+     Licence: web/src/fonts/Schibsted-Grotesk-OFL.txt
+   - IBM Plex Mono, Copyright (c) 2017 IBM Corp., Reserved Font Name "Plex". Licence: web/src/fonts/IBM-Plex-Mono-OFL.txt
+   - Bricolage Grotesque (subset to Latin), Copyright 2022 The Bricolage Grotesque Project Authors.
+     Licence: web/src/fonts/Bricolage-Grotesque-OFL.txt
+   - Instrument Serif Italic (Latin subset, from Fontsource), Copyright 2022 The Instrument Serif Project Authors.
+     Licence: web/src/fonts/Instrument-Serif-OFL.txt
+
+5. Safe (https://github.com/safe-global/safe-smart-account) v1.4.1
+   The local dev chain calls Safe's deployed mainnet contracts by address, using two function signatures. No Safe code
+   is copied into this repository (Safe's contracts are LGPL-3.0).
+
+npm and pnpm dependencies (Next.js, React, viem, hono, zod, vitest, Playwright and others) are installed from their
+registries and are not part of this repository; their licences are in their packages.

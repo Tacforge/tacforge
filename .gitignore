@@ -1,0 +1,32 @@
+# Reference clone of z0r0z/tacit (read-only, for recon). Never commit it.
+ref/
+
+# Secrets. Never commit.
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.keystore
+keystore/
+keystores/
+**/secrets/
+*mnemonic*
+*.secret
+
+# Foundry
+broadcast/
+out/
+cache/
+contracts/lcov.info
+
+# Node
+node_modules/
+dist/
+.next/
+coverage/
+*.log
+
+# OS
+.DS_Store

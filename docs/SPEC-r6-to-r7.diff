@@ -1,0 +1,38 @@
+5c5
+< Status: **r6: r5 plus the owner's mint-size change of 2026-12-04 (10,000 tokens per mint, 1,050 mints, all mint fees as the graduation bounty, the pool opens at exactly the mint price).**
+---
+> Status: **r7: r6 plus graduation hardening (G16: a graduation failure can never trap funds) and the trade panel note (§10a).**
+14a15,29
+> **r7 changes:**
+> - **Graduation stays automatic** inside the 1,050th mint (§2.4): same transaction, pool created on Tacit's public AMM
+>   with 262.5 TAC and 10,500,000 tokens at exactly the mint price, LP held by the launch contract forever, token
+>   transfers unlocked, bounty paid. Nobody needs to call anything afterwards.
+> - **New G16: a graduation failure can never trap funds.** If pool creation reverts for any reason (AMM paused, Tacit's
+>   pool retired, anything else), the 1,050th mint no longer reverts. The attempt runs in a self-call, so all its effects
+>   roll back (nothing unlocked, no approvals left, no bounty), the launch records `soldOutAt` and emits
+>   `GraduationPending`. Anyone may call `retryGraduation()`; the caller of a successful retry receives the bounty. If the
+>   launch isn't graduated `GRADUATION_RETRY_WINDOW` (7 days) after selling out, refunds open for every minter through
+>   the same refund path (full 0.2525 TAC per mint). A retired pool opens refunds at once.
+> - A graduation attempt needs `GRADUATION_MIN_GAS` (700,000) gas left, so no caller can force a failure by starving it.
+> - Mints after a sell-out revert (`SoldOut`), so G4 holds while pending.
+> - `RefundsOpened` gains a `graduationFailed` flag. Graduation now costs 485,337 gas for the graduating mint vs 85,044 for
+>   a normal one (400,293 extra; mainnet fork), so the bounty covers it up to ≈ 6.0 gwei.
+> 
+171,172c186,188
+< - There is never a "minted out but not graduated" state in which funds could get stuck.
+< - If the AMM add reverts for any reason, the last mint reverts with it. The launch then just stays one mint short and
+---
+> - Normally there is no "minted out but not graduated" state at all. **r7 (G16):** if the AMM add reverts, the launch
+>   enters `GraduationPending` instead: funds stay in escrow, anyone can `retryGraduation()`, and after 7 days refunds
+>   open. (Before r7: the last mint reverted with it, the launch stayed one mint short and
+229a246
+> | **G16 (r7)** | **A graduation failure can never trap funds.** If creating the pool reverts at the sell-out, the last mint still succeeds; the launch is `GraduationPending`; anyone can retry; if it isn't graduated within 7 days of selling out (or Tacit retires its pool), every minter can refund in full. No owner, Treasury or admin function can ever move escrowed TAC or reserved tokens: they leave only into the pool at graduation, as the bounty to whoever paid for a successful graduation, or to minters through refunds | `_tryGraduate` runs `graduateSelf()` in a try/catch self-call, so a revert rolls back every effect of the attempt. `retryGraduation()` is permissionless; `_failure()` opens refunds when `soldOutAt + GRADUATION_RETRY_WINDOW` has passed. `graduateSelf()` only accepts calls from the launch itself. Tests: `test/Graduation.t.sol`, `invariant_G16_graduationFailureNeverTrapsOrLeaksFunds`, `test_fork_G16_failedGraduationThenRetryOnTheRealAmm` |
+454a472,479
+> 
+> ---
+> 
+> ## 10a. Trade panel (r7)
+> 
+> The token page's buy/sell panel is **a front end to Tacit's public AMM only** (`TacitPublicAmm.swapPublic`, exact-in
+> with a minimum out and a deadline). The user's wallet sends the swap straight to Tacit's AMM; TacForge has no router,
+> holds no funds during swaps, and takes 0% of trades. Only Tacit's pool fee (30 bps for TacForge pools) applies.

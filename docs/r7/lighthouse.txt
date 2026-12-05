@@ -1,0 +1,19 @@
+Lighthouse 13 (accessibility, best practices), PREVIEW=1 production build, 2026-12-05
+/ desktop accessibility 100 best-practices 100
+/ mobile accessibility 100 best-practices 100
+/create desktop accessibility 100 best-practices 100
+/create mobile accessibility 100 best-practices 100
+/docs desktop accessibility 100 best-practices 100
+/docs mobile accessibility 100 best-practices 100
+/faq desktop accessibility 100 best-practices 100
+/faq mobile accessibility 100 best-practices 100
+/launch/0x000000000000000000000000000000000000E010 desktop accessibility 100 best-practices 100
+/launch/0x000000000000000000000000000000000000E010 mobile accessibility 100 best-practices 100
+/launch/0x000000000000000000000000000000000000E012 desktop accessibility 100 best-practices 100
+/launch/0x000000000000000000000000000000000000E012 mobile accessibility 100 best-practices 100
+/launch/0x000000000000000000000000000000000000e014 desktop accessibility 100 best-practices 100
+/launch/0x000000000000000000000000000000000000e014 mobile accessibility 100 best-practices 100
+/risks desktop accessibility 100 best-practices 100
+/risks mobile accessibility 100 best-practices 100
+/treasury desktop accessibility 100 best-practices 100
+/treasury mobile accessibility 100 best-practices 100

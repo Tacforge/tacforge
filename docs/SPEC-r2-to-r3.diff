@@ -1,0 +1,187 @@
+--- SPEC.md@r2
++++ SPEC.md@r3
+@@ -2,7 +2,7 @@
+ 
+ **TacForge — built on Tacit. Community project, not official Tacit.**
+ 
+-Status: **draft r2 (fixed-size fair mint), awaiting the owner's approval. No contract code exists yet.**
++Status: **r3, approved 2026-12-04 (fair mint, plus a transfer lock until graduation). Phase 2 is being built against this.**
+ Sources: the original brief, the Phase 1 recon (`docs/TACIT-INTEGRATION.md`), and the owner's decisions of 2026-12-04 (Phase 2
+ direction; fair-mint change). Tacit references are `path:line` in `ref/tacit/` at commit `f8af997f`.
+ 
+@@ -12,6 +12,13 @@
+ USD figures assume **TAC ≈ $1.25** (CoinGecko $1.30 and The Block $1.22, 2026-12-04). The contracts fix every price in TAC,
+ so the USD values move with TAC. The TAC constants are re-checked against the live price just before any deployment.
+ 
++**r3 changes:**
++- Tokens can't be transferred before graduation (G14).
++- New guarantee that no individual receives fees (G15).
++- The Treasury is an immutable constructor argument, shown on every page.
++- New docs: `docs/TREASURY.md` and `docs/V1-IDEAS.md`.
++- The LP lock is read through `totalShares`, because the pool has no public LP getter.
++
+ **r2 changes:**
+ - The bonding curve and the anti-snipe caps are replaced by a fixed-size fair mint.
+ - All mint fees go to the Treasury, 0% to the creator.
+@@ -57,7 +64,8 @@
+ | Mint price | `PRICE` TAC per mint. Set by the creator at launch, the same for every minter, immutable. It must be a multiple of 0.01 TAC, so the fee and pool amounts are exact and 10¹⁰-aligned (`docs/TAC.md:141-142`) |
+ | v0 price bounds | **1 TAC ≤ PRICE ≤ 10 TAC** per mint (50/50 split). This caps v0's raise at 5,250 TAC (≈ $6,560) per launch |
+ | Mint fee | **1% of `PRICE`, charged on top.** A minter pays `1.01 × PRICE`, so the pool seed is exactly `MINTS × PRICE` and the opening price is exact |
+-| Fee recipient | **Treasury 100%**, creator 0%, team 0%. The fees are held in escrow and paid to the Treasury at graduation (see §2.4) |
++| Fee recipient | **Treasury 100%**, creator 0%, team 0% (G15). The fees are held in escrow and paid to the Treasury at graduation (see §2.4) |
++| **Transfers during the mint (r3)** | **None.** Before graduation a token can only move out of the mint contract (a mint) or back into it (a refund). The lock lifts automatically and permanently at graduation (G14). Disclosure on the mint page: **"Tokens unlock at graduation."** |
+ | Selling back during the mint | **None.** The mint contract has no sell or redeem function, except refunds after a failed launch (§2.4) |
+ | Launch fee | **20 TAC (≈ $25)**, paid by the creator at `createLaunch` straight to the Treasury. ⚑ Recommendation: non-refundable, because it is an anti-spam fee and not part of any minter's money |
+ | Mint deadline | **7 days** after creation. Mints are accepted while `block.timestamp ≤ deadline` |
+@@ -137,8 +145,9 @@
+   from a failed launch.
+ - Solvency: escrowed TAC = `minted × 1.01 × PRICE`. Every minted token redeems at the same rate, rounded down, so the
+   escrow always covers every refund. Rounding dust stays in the contract.
+-- Before graduation every minted token sits at a public address, because G10 blocks wraps. So every holder can refund,
+-  including holders who received tokens by transfer.
++- Before graduation every minted token stays at the address it was minted to, because G14 blocks transfers. So every
++  minter can refund. Tokens sent straight to the mint contract with a plain `transfer`, instead of through `refund`, are
++  not paid out. The UI never does this.
+ 
+ ---
+ 
+@@ -151,13 +160,15 @@
+ | G3 | No admin powers over a launched token: no pause, blacklist, tax, upgrade or fee change | No owner or roles in the token or mint contract. Constants are immutable. No proxies |
+ | **G4 (r2)** | **Mints never exceed `MINTS`, and the escrow always covers every refund** | A counter plus the graduation latch. Invariant: before graduation, `TAC.balanceOf(mint) ≥ outstandingMintedTokens × 1.01 × PRICE ÷ 20,000` |
+ | G5 | Graduation is automatic, atomic and happens exactly once, and the pool opens at exactly `MINTS × PRICE ÷ RESERVE` | It happens inside the last mint, behind a one-way flag |
+-| G6 | Liquidity can never be withdrawn | LP shares are credited to the mint contract (`ConfidentialPool.sol:1503`). It never calls `removeLiquidityPublic*` or `approveLpOperator`, and only the owner or its approved operator can remove (`TacitPublicAmm.sol:150-189`) |
+-| G7 | The only funds the TacForge team can touch are in the Treasury, owned by a multisig | The Treasury is the only contract with an owner. It receives the launch fees and graduated mint fees, and can withdraw its own balance and nothing else |
++| G6 | Liquidity can never be withdrawn | LP shares are credited to the mint contract (`ConfidentialPool.sol:1503`). It never calls `removeLiquidityPublic*`, `approveLpOperator` or `shieldShares`, and only the owner or its approved operator can remove (`TacitPublicAmm.sol:150-189`; `ConfidentialPool.sol:1603-1612`) |
++| G7 | The only funds the TacForge team can touch are in the Treasury, owned by a multisig | The Treasury is the only contract with an owner. It receives the launch fees and graduated mint fees, and can withdraw its own balance and nothing else. Its address is an immutable constructor argument of the factory and of every mint contract |
+ | **G8 (r2)** | **Every mint transfers exactly 20,000 tokens, at most once per launch per transaction** | A constant mint size plus an EIP-1153 transient flag. **Δ** This replaces the brief's anti-snipe caps |
+ | G9 | Reentrancy guards on every state-changing external function; no `tx.origin` | Solady `ReentrancyGuard`. A test checks the bytecode for `ORIGIN` |
+ | G10 | Until graduation the token can't be deposited into `ConfidentialPool`. The block lifts automatically at graduation and can never come back | §4.2 |
+ | G11 | No TacForge contract implements EIP-1271 | TAC gives Permit2 a standing allowance from every holder (`docs/TAC.md:150-152`) |
+ | G12 | Gasless paths are non-custodial. A relayer can't change the action, raise its fee above the signed cap, or keep the user's funds | EIP-712 signatures bind the action, the fee cap and a deadline (§6) |
++| **G14 (r3)** | **Tokens can't be transferred before graduation**, except from the mint contract (a mint) or to it (a refund). The lock lifts automatically and permanently at graduation, with no admin and no way to re-lock | The token's `unlocked` flag can only be set to `true`, by its own mint contract, inside graduation. No function sets it back |
++| **G15 (r3)** | **No individual, including the creator or the TacForge team, receives fees. All fees go to the community treasury** | Every fee path pays the immutable `TREASURY`. There is no creator fee field, and relayer fees are gas reimbursements paid by the user who signed for them (§6) |
+ | **G13 (r2)** | **Failed launches refund.** After the deadline, or after Tacit retires its pool, without a mint-out: anyone can open refunds, every holder can return minted tokens for the full TAC paid including the fee, and nothing can mint again. No admin | §2.4 |
+ 
+ ---
+@@ -170,17 +181,23 @@
+ ### 4.1 `TacForgeFactory` (v0: capped; see §8)
+ - `createLaunch(LaunchParams p)`:
+   - takes the 20 TAC launch fee and sends it to the Treasury;
+-  - deploys a `TacForgeToken` and a `TacForgeMint`;
+-  - registers the token in `ConfidentialPool` with `registerWrappedAuto(token, 0)`, which is permissionless
+-    (`ConfidentialPool.sol:1180-1190`) and which our 18-decimal token passes (`ReflectionLib.sol:504-528`).
+-- `createLaunchBySig(...)`: the gasless path (§6). Anyone may submit it.
++  - deploys a `TacForgeMint`. As built, the mint contract's constructor deploys the `TacForgeToken`, which mints its
++    whole supply to the mint contract, and registers the token in `ConfidentialPool` with `registerWrappedAuto(token, 0)`.
++    That call is permissionless (`ConfidentialPool.sol:1180-1190`), our 18-decimal token passes it (`ReflectionLib.sol:504-528`),
++    and the fork test confirms registration on the real pool. No one can register the token first, because registration
++    needs code at the address.
++- `createLaunchBySig(...)`: the gasless path (§6). Anyone may submit it. The creator signs a nested EIP-712 `LaunchAuth`
++  containing the `LaunchParams` (name, ticker, URI, price), so wallets show exactly what is being launched. A name equal to
++  "Tacit Token" in any letter case is rejected.
+ - `LaunchParams`: name (≤ 32 bytes), ticker (≤ 11 bytes), metadata URI, `PRICE` (within bounds).
+ - Records `isLaunch[mint]` and emits `LaunchCreated(...)` with everything shown in the launch flow.
+ - No owner. v0 constants: `MAX_LAUNCHES = 25`, the price bounds, the 20 TAC launch fee, the Treasury address and the Tacit addresses.
+ 
+ ### 4.2 `TacForgeToken`
+-- Solady `ERC20`, 18 decimals. Mints 21M once, in its constructor, to its mint contract.
+-  **No mint, no burn, no owner, no hooks other than G10.**
++- Solady `ERC20`, 18 decimals. It is **deployed by its own mint contract** and mints 21M once, in its constructor, to that
++  contract (`MINT = msg.sender`), so no address needs predicting. **No mint, no burn, no owner, no hooks other than G10 and G14.**
++- **G14 rule (r3):** until `unlocked`, every transfer must have `from == MINT` or `to == MINT`. `unlock()` can only be called
++  by `MINT`, and `MINT` calls it once, at the start of graduation. Nothing can set it back.
+ - **G10 rule:** before each transfer, if `to == CONFIDENTIAL_POOL` and `!mint.graduated()`, revert `PrivateTransfersLockedUntilGraduation()`.
+   - Why this catches every deposit: every way into the pool ends with the pool pulling the token to itself, `safeTransferFrom(msg.sender → pool)`
+     (`ReflectionLib.sol:456-475`). That covers a direct `wrap` (`ConfidentialPool.sol:1270-1310`), the public AMM
+@@ -194,9 +211,7 @@
+   - public and private swaps share the same reserves (`TacitPublicAmm.sol:195-216`; `docs/BUILD-A-TACIT-DAPP.md:707-719`).
+   - It must not expose a `MINTER()` that returns the pool (`ReflectionLib.sol:517-519`).
+ - `_givePermit2InfiniteAllowance()` returns `false`. EIP-2612 `permit` is supported. `name()` is set by the creator and is never "Tacit Token".
+-- **Pre-graduation trading elsewhere:** tokens are freely transferable before graduation (except into Tacit's pool), so
+-  someone could open an outside market, for example on Uniswap. That can't be stopped without making the token
+-  non-transferable. ⚑ Recommendation: allow it. A transfer lock would also break refunds after a transfer, and gifting.
++- **No trading elsewhere before graduation (r3):** G14 makes outside markets, for example on Uniswap, impossible during the mint.
+ 
+ ### 4.3 `TacForgeMint` (one per launch)
+ - Immutables: `TOKEN`, `PRICE`, `FEE = PRICE / 100`, `MINT_SIZE = 20,000e18`, `MINTS = 525`, `RESERVE = 10,500,000e18`,
+@@ -212,7 +227,9 @@
+ - No owner, not upgradeable, no EIP-1271, no `tx.origin`.
+ 
+ ### 4.4 `Treasury`
+-Solady `Ownable`. Its owner is the multisig address given at deploy. `withdraw(token, to, amount)` is `onlyOwner`, and the
++Solady `Ownable`. Its owner is the multisig address given at deploy. Its address is passed to the factory as an immutable
++constructor argument, then on to every mint contract. The web app shows it on every token and mint page. Plans, signers and
++spending reporting are in `docs/TREASURY.md`. `withdraw(token, to, amount)` is `onlyOwner`, and the
+ owner can be rotated by the owner. It has **no** power over any launch.
+ 
+ ### 4.5 `TacForgeActivator`
+@@ -225,8 +242,8 @@
+ - **During the mint:** a mint can be *paid for* privately. A TAC note exits through `ConfidentialRouter.exitAndExecute` to
+   a one-shot escrow, which calls `mint` (`ConfidentialRouter.sol:953-956`). **r2:** every mint is identical (20,000 tokens
+   for `1.01 × PRICE`), so a mint reveals no size, only that one more mint happened. The tokens land at the address the
+-  minter chose, so a fresh address is recommended. **Tokens can't be made private until graduation** (G10).
+-  Disclosure: **"Private transfers unlock at graduation."**
++  minter chose, so a fresh address is recommended. **Tokens can't move or be made private until graduation** (G10, G14).
++  Disclosure: **"Tokens unlock at graduation."**
+ - **After graduation:** trading is private by default through Tacit's confidential AMM (`route`, relayed with the fee inside the proof).
+ - **Always public:** mint count, refunds, AMM reserves and their changes. Whoever proves an op sees its witness
+   (`docs/BUILD-A-TACIT-DAPP.md:1345-1371`).
+@@ -242,8 +259,8 @@
+ So TacForge adds two non-custodial paths:
+ 
+ ### 6.1 Public TAC in a wallet, no ETH
+-`createLaunchBySig` and `mintBySig` take an EIP-712 signature over the exact action, a `maxRelayerFee` in TAC and a
+-deadline, plus an EIP-2612 `permit` on TAC. Anyone may submit. The relayer's fee, at most the signed cap, goes to
++`createLaunchBySig`, `mintBySig` and (**r3**) `refundBySig` take an EIP-712 signature over the exact action, a `maxRelayerFee` in TAC and a
++deadline, plus an EIP-2612 `permit` (on TAC, or for `refundBySig` on the launch token, where the relayer's fee comes out of the refund). Anyone may submit. The relayer's fee, at most the signed cap, goes to
+ `msg.sender`. Nonces are used once.
+ 
+ ### 6.2 Private TAC (a note in the pool), no ETH
+@@ -268,7 +285,7 @@
+ - **After graduation:** the locked liquidity stays in the retired pool. It can no longer trade there, and v0 has no way to
+   move it. **This is a disclosed risk.**
+ 
+-**v1 (after a human audit):** a permissionless `retire()` that moves the locked LP into a public fallback market inside the
++**v1 (after a human audit; see `docs/V1-IDEAS.md`):** a permissionless `retire()` that moves the locked LP into a public fallback market inside the
+ mint contract, with no withdrawal function. Migrating to the successor pool stays an open question for Tacit
+ (`docs/QUESTIONS-FOR-TACIT.md` Q1–Q3).
+ 
+@@ -295,8 +312,12 @@
+   - the pool's opening reserves and price equal the spec;
+   - nothing can mint after graduation, after the deadline, or in refund mode;
+   - refunds return TAC to every minter (many minters, including transferred and partial holdings);
+-  - retirement opens refunds.
+-- **Fuzz:** refund math (any sequence of mints, transfers and partial refunds: no one gets more than they paid per token,
++  - retirement opens refunds;
++  - G14: a transfer before graduation reverts (to anyone, including Tacit's pool and its public AMM); refunds still work;
++    transfers work after graduation; nothing can re-lock;
++  - G15: every fee lands in the Treasury, and the creator receives nothing.
++- **Fuzz:** mint math (any price within bounds, and any number of mints: exact amounts, the fee and alignment), the transfer
++  lock (random sender, receiver and amount before and after graduation), refund math (any sequence of mints, transfers and partial refunds: no one gets more than they paid per token,
+   the escrow never goes short, and everyone can refund); the price bounds and alignment.
+ - **Invariant:** supply constant (G1); `minted ≤ MINTS` (G4); escrow solvency before graduation (G4); a single graduation (G5).
+ - **Mainnet fork** against the real `ConfidentialPool`, `TacitPublicAmm` and `ConfidentialRouter`:
+@@ -319,7 +340,11 @@
+ - `PRICE`, `MINTS`, `minted`, `DEADLINE` and the refund state;
+ - the escrow covers outstanding refunds;
+ - `graduated` and the G10 lock;
+-- after graduation: the mint contract's LP shares and the absence of any LP operator;
++- after graduation: `pools(poolId).totalShares == mint.lpShares() + 1000`. The pool has no public getter for one owner's
++  shares (`lpShares` is `internal`, `ConfidentialPool.sol:450`), so this shows that every removable share belongs to the
++  mint contract, whose code has no path that removes or shields them (`TacitPublicAmm.sol:150-189`,
++  `ConfidentialPool.sol:1603-1612`). It also checks there is no LP operator;
++- the transfer-lock state and the Treasury address;
+ - `ConfidentialPool.successor()`.
+ 
+ A check that can't be read shows "unknown", never "pass".
+@@ -333,7 +358,9 @@
+ - No ETH needed: gas is paid in TAC to whoever relays.
+ - If Tacit retires its pool after a token graduates, that token's locked liquidity stops trading. v0 can't move it.
+ - Prices are in TAC, so USD values move with TAC.
+-- Footer: "TacForge — built on Tacit. Community project, not official Tacit." Contract addresses, GitHub and audit links.
++- Site copy: **"0% to creators. 0% to the team. Every fee goes to the community treasury."**
++- Footer: "TacForge — built on Tacit. Community project, not official Tacit." Contract addresses, the Treasury address,
++  GitHub and audit links.
+ - Never TacPad's name, copy or visuals.
+ 
+ ---

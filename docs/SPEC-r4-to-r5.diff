@@ -1,0 +1,139 @@
+5c5
+< Status: **r4: r3 as approved 2026-12-04, plus the Phase 2 follow-ups (graduation bounty, reserved names and tickers) and the fixes from the adversarial review (docs/SECURITY.md §5).**
+---
+> Status: **r5: r4 plus the owner's final pre-mainnet changes of 2026-12-04 (fixed price; mint fees into the pool; the Treasury receives only the launch fee).**
+14a15,32
+> **r5 changes (final before mainnet):**
+> - **Fixed price.** Every launch costs exactly **0.25 TAC per mint, plus a 1% fee (0.0025 TAC) = 0.2525 TAC**. The creator
+>   no longer chooses a price: `price` is removed from `LaunchParams`, its EIP-712 type and `LaunchCreated`. At most
+>   **131.25 TAC** of mint price is raised per launch.
+> - **Mint fees go into the token's own pool.** The 1% fees stay in the launch contract and, at graduation, go into that
+>   token's locked pool together with the mint TAC, less the 1 TAC graduation bounty. Refunds still return the full
+>   0.2525 TAC per mint.
+> - **The Treasury receives only the 20 TAC launch fee.** The mint contract no longer holds a Treasury address. Treasury
+>   purpose: relayer gas, hosting, a bug bounty and future audits. G7 and G15 are reworded.
+> - **Pool at graduation (every launch):** 10,500,000 tokens + **131.5625 TAC** (131.25 price + 1.3125 fees − 1 bounty).
+>   Opening price **0.0000125298 TAC per token**, i.e. **0.250595 TAC per 20,000-token mint: 0.238% above the mint price**.
+>   3,716,727,391,133 founding LP shares, of which 1,000 are locked by the pool itself and 3,716,727,390,133 are held by the
+>   launch contract forever.
+> - The gasless and private paths stay switched off on mainnet in the site and services (Tacit hasn't answered Q4/Q8). The
+>   contracts are unchanged there.
+> - §2.2's options table and §2.4's bounty sizing were written for the old 1–10 TAC price range; they are kept for the
+>   record, and the r5 numbers above and in §2.1 replace them.
+> 
+72,75c90,92
+< | Mint price | `PRICE` TAC per mint. Set by the creator at launch, the same for every minter, immutable. It must be a multiple of 0.01 TAC, so the fee and pool amounts are exact and 10¹⁰-aligned (`docs/TAC.md:141-142`) |
+< | v0 price bounds | **1 TAC ≤ PRICE ≤ 10 TAC** per mint (50/50 split). This caps v0's raise at 5,250 TAC (≈ $6,560) per launch |
+< | Mint fee | **1% of `PRICE`, charged on top.** A minter pays `1.01 × PRICE`, so the pool seed is exactly `MINTS × PRICE` and the opening price is exact |
+< | Fee recipient | **Treasury**, less the fixed 1 TAC graduation bounty (§2.4). Creator 0%, team 0% (G15). The fees are held in escrow and paid to the Treasury at graduation (see §2.4) |
+---
+> | **Mint price (r5)** | **`PRICE = 0.25 TAC` per mint, a constant: the same for every launch and every minter.** The creator has no price choice. 0.25 TAC and the fee are multiples of 10¹⁰ wei, so every pool amount is exact (`docs/TAC.md:141-142`). Max raise per launch: 525 × 0.25 = **131.25 TAC** (≈ $164) |
+> | Mint fee | **1% of `PRICE`, charged on top: `FEE = 0.0025 TAC`.** A minter pays **0.2525 TAC** |
+> | **Fee recipient (r5)** | **The token's own pool.** Fees stay in the launch contract and go into the locked pool at graduation, less the fixed 1 TAC graduation bounty (§2.4). Creator 0%, team 0%, Treasury 0% of mint fees (G15) |
+87,88c104
+< Mint count = minted supply ÷ 20,000. It must divide evenly, and both options do. With the fee charged on top, the opening
+< pool price is `MINTS × PRICE ÷ RESERVE` exactly.
+---
+> *(Historical, r2: chose option A. The numbers below assume the old 8 TAC price; for r5 see the r5 summary at the top.)*
+89a106,107
+> Mint count = minted supply ÷ 20,000. It must divide evenly, and both options do.
+> 
+130,131c148,149
+< 2. It pays the escrowed fees (`MINTS × PRICE / 100`) to the Treasury, **less a fixed `GRADUATION_BOUNTY` of 1 TAC (r4)**, which
+<    goes to **the account that sent the graduating transaction**, because that account pays the graduation gas:
+---
+> 2. It pays a fixed **`GRADUATION_BOUNTY` of 1 TAC (r4)** out of the escrowed fees (525 × 0.0025 = 1.3125 TAC) to **the
+>    account that sent the graduating transaction**, because that account pays the graduation gas:
+136,137c154,157
+< 3. It calls `TacitPublicAmm.createPairAndAddLiquidityPublic(token, TAC, 30, …)` with `RESERVE` tokens and `MINTS × PRICE`
+<    TAC, and `to = the mint contract`.
+---
+> 3. **(r5)** It calls `TacitPublicAmm.createPairAndAddLiquidityPublic(token, TAC, 30, …)` with `RESERVE` tokens and
+>    **`MINTS × (PRICE + FEE) − GRADUATION_BOUNTY` = 131.5625 TAC**, and `to = the mint contract`. Nothing goes to the
+>    Treasury. The pool opens at 131.5625 / 10,500,000 = 0.0000125298 TAC per token (0.250595 TAC per mint, +0.238% over
+>    the mint price, because the fees are in the pool too).
+156,158c176,179
+<   - It must fit inside the fees of the cheapest allowed launch (525 × 0.01 TAC = 5.25 TAC), and the constructor enforces
+<     `FEE × MINTS ≥ GRADUATION_BOUNTY`.
+<   - Treasury per launch at 8 TAC: 42 − 1 = **41 TAC** of mint fees, plus the 20 TAC launch fee.
+---
+>   - It must fit inside the fees: r5 collects 525 × 0.0025 = 1.3125 TAC, so 0.3125 TAC of fees reaches the pool. Both are
+>     constants, and a test checks `FEE × MINTS ≥ GRADUATION_BOUNTY`.
+>   - r5 note: the bounty (1 TAC) is now about 4× what the last minter pays (0.2525 TAC), so the 525th mint is worth racing
+>     for. That changes who sends it, not what anyone else gets; see docs/SECURITY.md for the review.
+171,175c192,194
+< - **Why refund the fee too:** a failed launch then costs minters nothing but gas, and the Treasury only earns from launches
+<   that succeed. That keeps the team's incentive aligned with launches that work, and makes for a cleaner trust story.
+<   The cost: the Treasury's 1% arrives at graduation instead of with each mint, and the 20 TAC launch fee is all it gets
+<   from a failed launch.
+< - Solvency: escrowed TAC = `minted × 1.01 × PRICE`. Every minted token redeems at the same rate, rounded down, so the
+---
+> - **Why refund the fee too:** a failed launch then costs minters nothing but gas. (r5: the fees never go to the Treasury
+>   at all; on success they deepen the token's own pool.)
+> - Solvency: escrowed TAC = `minted × 0.2525 TAC`. Every minted token redeems at the same rate, rounded down, so the
+191c210
+< | G5 | Graduation is automatic, atomic and happens exactly once, and the pool opens at exactly `MINTS × PRICE ÷ RESERVE` | It happens inside the last mint, behind a one-way flag |
+---
+> | G5 | Graduation is automatic, atomic and happens exactly once, and the pool opens at exactly `(MINTS × (PRICE + FEE) − GRADUATION_BOUNTY) ÷ RESERVE` (r5: 131.5625 TAC ÷ 10,500,000 tokens) | It happens inside the last mint, behind a one-way flag |
+193c212
+< | G7 | The only funds the TacForge team can touch are in the Treasury, owned by a multisig | The Treasury is the only contract with an owner. It receives the launch fees and graduated mint fees, and can withdraw its own balance and nothing else. Its address is an immutable constructor argument of the factory and of every mint contract |
+---
+> | G7 | The only funds the TacForge team can touch are in the Treasury, owned by a multisig | The Treasury is the only contract with an owner. **(r5) It receives only the 20 TAC launch fees**, and can withdraw its own balance and nothing else. Its address is an immutable constructor argument of the factory; launch contracts hold no Treasury address |
+200c219
+< | **G15 (r3, r4 wording)** | **No individual, including the creator or the TacForge team, receives fees, except the fixed graduation bounty that pays for graduation gas. All other fees go to the community treasury** | Every fee path pays the immutable `TREASURY`, except the constant 1 TAC `GRADUATION_BOUNTY` paid once, to the sender of the graduating mint transaction. There is no creator fee field, and relayer fees are gas reimbursements paid by the user who signed for them (§6) |
+---
+> | **G15 (r5 wording)** | **No individual, including the creator or the TacForge team, receives fees, except the fixed graduation bounty that pays for graduation gas. Mint fees go into the token's own locked pool; the 20 TAC launch fee goes to the community treasury** | The factory pays the launch fee to its immutable `TREASURY`. The launch contract has no Treasury address: at graduation it pays the constant 1 TAC `GRADUATION_BOUNTY` once, to the sender of the graduating mint transaction, and puts every other TAC it holds into the pool. There is no creator fee field, and relayer fees are gas reimbursements paid by the user who signed for them (§6) |
+219c238
+<   containing the `LaunchParams` (name, ticker, URI, price), so wallets show exactly what is being launched. A name equal to
+---
+>   containing the `LaunchParams` (name, ticker, URI; r5: no price), so wallets show exactly what is being launched. A name equal to
+221c240
+< - `LaunchParams`: name (≤ 32 bytes), ticker (≤ 11 bytes), metadata URI, `PRICE` (within bounds).
+---
+> - `LaunchParams`: name (≤ 32 bytes), ticker (≤ 11 bytes), metadata URI. (r5: no price; every launch uses `TacForgeMint.PRICE`.)
+226c245
+< - No owner. v0 constants: `MAX_LAUNCHES = 25`, the price bounds, the 20 TAC launch fee, the Treasury address and the Tacit addresses.
+---
+> - No owner. v0 constants: `MAX_LAUNCHES = 25`, the 20 TAC launch fee, the Treasury address and the Tacit addresses.
+249,250c268,269
+< - Immutables: `TOKEN`, `PRICE`, `FEE = PRICE / 100`, `MINT_SIZE = 20,000e18`, `MINTS = 525`, `RESERVE = 10,500,000e18`,
+<   `DEADLINE`, plus the Tacit and Treasury addresses.
+---
+> - Constants (r5): `PRICE = 0.25e18`, `FEE = PRICE / 100`, `MINT_SIZE = 20,000e18`, `MINTS = 525`, `RESERVE = 10,500,000e18`,
+>   `GRADUATION_BOUNTY = 1e18`. Immutables: `TOKEN`, `DEADLINE`, `CREATOR`, `FACTORY` and the Tacit addresses. No Treasury address.
+342,344c361,364
+< - **Phase 3 = capped mainnet beta.** A `v0` factory with `MAX_LAUNCHES = 25` and `PRICE ≤ 10 TAC`, so at most 5,250 TAC
+<   is raised per launch. Otherwise its code is identical to v1. No admin key, no pause.
+< - **v1:** no launch cap, the retirement fallback, and price bounds re-set. Deployed only after a **human** audit.
+---
+> - **Phase 3 = capped mainnet beta.** A `v0` factory with `MAX_LAUNCHES = 25` and the fixed 0.25 TAC price, so at most
+>   131.25 TAC is raised per launch. No admin key, no pause.
+> - **r5 audit status (the owner's decision, 2026-12-04):** v0 goes to mainnet **AI-reviewed, not human-audited**. The site says so.
+> - **v1:** no launch cap, the retirement fallback. Recommended only after a **human** audit.
+362,363c382,383
+<   - G15: every fee lands in the Treasury, and the creator receives nothing.
+< - **Fuzz:** mint math (any price within bounds, and any number of mints: exact amounts, the fee and alignment), the transfer
+---
+>   - G15 (r5): mint fees land in the pool, the Treasury receives only the launch fee, and the creator receives nothing.
+> - **Fuzz:** mint math (any number of mints at the fixed price: exact amounts, the fee and alignment), the transfer
+365,366c385,387
+<   the escrow never goes short, and everyone can refund); the price bounds and alignment.
+< - **Invariant:** supply constant (G1); `minted ≤ MINTS` (G4); escrow solvency before graduation (G4); a single graduation (G5).
+---
+>   the escrow never goes short, and everyone can refund); graduation at any time in the window.
+> - **Invariant:** supply constant (G1); `minted ≤ MINTS` (G4); escrow solvency before graduation (G4); a single graduation (G5);
+>   (r5) the Treasury only ever holds the launch fee, and a graduated pool holds exactly 131.5625 TAC (G15).
+391c412
+< - the transfer-lock state and the Treasury address;
+---
+> - the transfer-lock state, and (r5) that `PRICE` and `FEE` are the fixed 0.25 TAC and 0.0025 TAC;
+400c421,422
+< - Tacit's security reviews were done by AI models, and none lists a human audit firm (`audit/AUDITS.md:3-7`). TacForge v0 is unaudited.
+---
+> - Tacit's security reviews were done by AI models, and none lists a human audit firm (`audit/AUDITS.md:3-7`). TacForge v0 is
+>   **AI-reviewed, not human-audited** (r5); the footer links the AI audit and `docs/SECURITY.md`.
+405c427,428
+< - Site copy: **"0% to creators. 0% to the team. Every fee goes to the community treasury."**
+---
+> - Site copy (r5): **"0% to creators. 0% to the team."**, then: mint fees go into each token's own pool; the 20 TAC launch
+>   fee funds the community treasury.

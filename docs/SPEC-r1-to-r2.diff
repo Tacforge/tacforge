@@ -1,0 +1,539 @@
+--- SPEC.md@r1
++++ SPEC.md@r2
+@@ -2,23 +2,34 @@
+ 
+ **TacForge — built on Tacit. Community project, not official Tacit.**
+ 
+-Status: **draft, awaiting the owner's approval. No contract code exists yet.**
+-Sources: the original brief, the Phase 1 recon (`docs/TACIT-INTEGRATION.md`), and the owner's Phase 2 decisions (2026-12-04).
+-Tacit references are `path:line` in `ref/tacit/` at commit `f8af997f`.
++Status: **draft r2 (fixed-size fair mint), awaiting the owner's approval. No contract code exists yet.**
++Sources: the original brief, the Phase 1 recon (`docs/TACIT-INTEGRATION.md`), and the owner's decisions of 2026-12-04 (Phase 2
++direction; fair-mint change). Tacit references are `path:line` in `ref/tacit/` at commit `f8af997f`.
+ 
+ **Δ marks every change from the original brief.** Each one says why it changed.
+-**⚑ DECISION** marks a number or choice the brief didn't fix. Each has a proposal for you to confirm or change.
++**⚑ DECISION** marks a choice still open, with a recommendation.
+ 
++USD figures assume **TAC ≈ $1.25** (CoinGecko $1.30 and The Block $1.22, 2026-12-04). The contracts fix every price in TAC,
++so the USD values move with TAC. The TAC constants are re-checked against the live price just before any deployment.
++
++**r2 changes:**
++- The bonding curve and the anti-snipe caps are replaced by a fixed-size fair mint.
++- All mint fees go to the Treasury, 0% to the creator.
++- New: a launch fee, a mint deadline, refunds, and one mint per transaction.
++- The retirement fallback is deferred to v1.
++
+ ---
+ 
+ ## 1. What TacForge is
+ 
+-A fair-launch launchpad on **Tacit's Ethereum side**. Each launch is a fixed-supply token sold on a TAC-priced bonding
+-curve. At 80% sold it graduates into Tacit's confidential AMM (the AMM inside `ConfidentialPool`), where its liquidity is
+-locked forever.
++A fair-launch launchpad on **Tacit's Ethereum side**. Each launch is a fixed-supply ERC-20 **sold by fixed-size mints at
++one TAC price**. When the last mint lands, the launch graduates in the same transaction: the reserved supply and all the
++TAC raised go into a new pool on Tacit's AMM (the AMM inside `ConfidentialPool`). That liquidity is locked forever. If a
++launch doesn't mint out by its deadline, everyone can get their TAC back.
+ 
+-- **Δ Ethereum only.** The brief preferred Tacit's Bitcoin fair-launch issuance. The owner's decision: tokens are our own ERC-20 on
+-  Ethereum, and all Bitcoin-only recon is cancelled. The curve stays token-agnostic so a Bitcoin-born token could be added later (§12).
++- **Δ Ethereum only.** The brief preferred Tacit's Bitcoin fair-launch issuance. The owner's decision: our own ERC-20 on Ethereum,
++  and all Bitcoin-only recon is cancelled.
++- **Δ Fair mint instead of a bonding curve** (the owner, r2). The brief asked for a curve that graduates at 80% sold.
+ - Tacit contracts we use (Ethereum mainnet):
+ 
+   | Contract | Address | Cited in |
+@@ -35,258 +46,293 @@
+ 
+ ## 2. Economics
+ 
+-| Rule | Value | Notes |
++### 2.1 The fair mint
++
++| Rule | Value |
++|---|---|
++| Supply per launch | **21,000,000 × 10¹⁸**, minted once at creation to the launch's mint contract. 18 decimals. In the pool this registers at 8 decimals, scale 10¹⁰ (`ConfidentialPool.sol:1185-1189`) |
++| Tokens per mint | **Exactly 20,000.** `mint(to)` has no amount parameter |
++| Mints per address | Unlimited, in separate transactions |
++| **Δ Mints per transaction** | **One per launch per transaction**, enforced with EIP-1153 transient storage (not `tx.origin`). Without this, a contract could call `mint` in a loop and "one mint per call" would mean nothing. Side effect: a relayer can't batch several users' mints into one transaction |
++| Mint price | `PRICE` TAC per mint. Set by the creator at launch, the same for every minter, immutable. It must be a multiple of 0.01 TAC, so the fee and pool amounts are exact and 10¹⁰-aligned (`docs/TAC.md:141-142`) |
++| v0 price bounds | **1 TAC ≤ PRICE ≤ 10 TAC** per mint (50/50 split). This caps v0's raise at 5,250 TAC (≈ $6,560) per launch |
++| Mint fee | **1% of `PRICE`, charged on top.** A minter pays `1.01 × PRICE`, so the pool seed is exactly `MINTS × PRICE` and the opening price is exact |
++| Fee recipient | **Treasury 100%**, creator 0%, team 0%. The fees are held in escrow and paid to the Treasury at graduation (see §2.4) |
++| Selling back during the mint | **None.** The mint contract has no sell or redeem function, except refunds after a failed launch (§2.4) |
++| Launch fee | **20 TAC (≈ $25)**, paid by the creator at `createLaunch` straight to the Treasury. ⚑ Recommendation: non-refundable, because it is an anti-spam fee and not part of any minter's money |
++| Mint deadline | **7 days** after creation. Mints are accepted while `block.timestamp ≤ deadline` |
++| Gasless | The mint works through both no-ETH paths (§6): a Tacit relay exit plus our activator, or a signed message |
++
++**Δ No per-person cap.** It can't be enforced. Anyone can split funds across fresh addresses, and private buyers arrive
++through Tacit's router from one-shot escrow addresses created per exit (`ConfidentialRouter.sol:953-956`, `:986-1036`).
++
++### 2.2 Supply split: two options
++
++Mint count = minted supply ÷ 20,000. It must divide evenly, and both options do. With the fee charged on top, the opening
++pool price is `MINTS × PRICE ÷ RESERVE` exactly.
++
++| | **A. 50/50 (recommended)** | B. 80/20 |
+ |---|---|---|
+-| Supply per launch | **21,000,000 × 10¹⁸**, minted once at creation | 18 decimals. In the pool this registers at 8 decimals, scale 10¹⁰ (`ConfidentialPool.sol:1185-1189`). 2.1×10¹⁵ pool units fits `u64`. |
+-| Presale / team allocation | **None.** The whole supply is minted straight to the launch's curve | The creator buys through the same functions, at the same prices, as everyone else |
+-| Pricing currency | TAC (`0xA131…8279`) | |
+-| Sold on the curve | 16,800,000 (80%) | Graduation threshold |
+-| Reserved for the AMM | 4,200,000 (20%) | Added at graduation |
+-| Curve fee | 1% of the TAC side of every curve buy and sell | |
+-| Fee split | ⚑ **DECISION: 50% FeeVault / 50% creator** | The brief says "split" without a ratio |
+-| Fee after graduation | **Δ None from TacForge.** The pool's own LP fee accrues to the locked liquidity | A TacForge fee can't be charged inside a Tacit proof (`SPEC.md:672-683`), and fee-skim pools can't be founded through the public AMM (`ConfidentialPool.sol:1487`) |
+-| AMM fee tier for graduated pools | ⚑ **DECISION: 30 bps** | Matches Tacit's farm pools (`docs/FARMS.md:41`). The maximum is 1000 bps (`ConfidentialPool.sol:143`) |
+-| Launch fee | ⚑ **DECISION: none** | Creators pay only gas, or a relayer's TAC fee if they use the gasless path |
++| Minted supply | 10,500,000 | 16,800,000 |
++| Mints (`MINTS`) | **525** | **840** |
++| Reserved for the pool | 10,500,000 | 4,200,000 |
++| Price for exactly $5,000 raised | 7.619 TAC per mint | 4.762 TAC per mint |
++| **Proposed `PRICE` (rounded)** | **8 TAC per mint** (a minter pays 8.08) | **5 TAC per mint** (a minter pays 5.05) |
++| Price per token at mint | 0.0004 TAC | 0.00025 TAC |
++| TAC raised, which seeds the pool | 4,200 TAC ≈ **$5,250** | 4,200 TAC ≈ **$5,250** |
++| Treasury fees per launch | 42 TAC ≈ $52.50 | 42 TAC ≈ $52.50 |
++| Pool at open | 10.5M tokens + 4,200 TAC | 4.2M tokens + 4,200 TAC |
++| Opening price vs mint price | **1.00×** (0.0004 TAC) | **4.00×** (0.001 TAC) |
++| Fully diluted value at open | 8,400 TAC ≈ $10,500 | 21,000 TAC ≈ $26,250 |
++| If every minter sells everything into the pool, they get back | 2,100 of 4,242 TAC paid | 3,360 of 4,242 TAC paid |
++| Risk-free profit for one wallet that mints out the whole launch | **None.** The pool opens at its cost | **≈ 1,040 TAC (≈ $1,300).** It sells 4.2M tokens into the new pool for 2,100 TAC against 1,060 TAC of cost, and keeps 12.6M tokens at cost |
+ 
+-### 2.1 Curve shape
++**Recommendation: A, 50/50.**
++- In B, the pool opening at 4× the mint price is a guaranteed arbitrage. The rational play is for one bot to send all 840
++  mints, as 840 transactions within a couple of blocks, take about $1,300 for free, and hold 60% of the supply. That is the
++  opposite of a fair mint.
++- In A, a mint costs exactly what the pool will pay for it, so there is nothing to race for. Minters are betting on demand
++  after launch, not on a guaranteed gain at graduation.
++- What A gives up: the "minted at 4× below listing" story, and a smaller exit for minters, since the same 4,200 TAC of
++  depth faces 10.5M minted tokens instead of 16.8M.
+ 
+-Constant product with a **virtual TAC reserve** `R₀` and a **virtual token reserve** `T₀`. The curve's own TAC (net of fees) is
+-`R − R₀`, and the tokens it still holds for sale are `T − T_end`.
++### 2.3 Mints-per-block cap: recommended against
+ 
+-- Invariant: `R · T = k = R₀ · T₀`.
+-- The parameters are chosen so the price at graduation **equals** the AMM's opening price (no jump at graduation):
+-  - `T₀ = 22,400,000`, `T_end = 5,600,000` (so exactly 16.8M are sold).
+-  - TAC raised at graduation: `R_raised = 3 · R₀`.
+-  - Price runs from `R₀ / 22.4M` to `R₀ / 1.4M`, a 16× rise across the curve.
+-  - Market cap at graduation is `15 · R₀`.
+-  - Derivation: graduation adds `R_raised` TAC and 4.2M tokens, so the AMM's opening price is `R_raised / 4.2M`.
+-    Setting that equal to `(R₀ + R_raised) / T_end`, with `R_raised = R₀ · 16.8M / T_end`, gives `T_end = 5.6M`.
+-- ⚑ **DECISION: the value of `R₀`** (an immutable factory constant). It fixes the raise per launch (`3 · R₀`). Under v0 it is also
+-  the hard cap on TAC raised per launch (§8). Please give a target raise in TAC and I'll derive `R₀`.
+-- Rounding always favours the curve: buyers receive rounded-down tokens and sellers rounded-down TAC.
+-- **Alignment:** the pool only takes whole multiples of 10¹⁰ wei (`docs/TAC.md:141-142`, `TacitPublicAmm.sol:255-259`). At
+-  graduation, both amounts are floored to 10¹⁰. The remainder (less than 10¹⁰ wei of each token) stays in the curve forever and is disclosed.
++⚑ **Recommendation: no per-block cap.**
++- **It doesn't change who gets the slots.** With a cap of N mints per block, each block's N slots go to the highest
++  priority fees, which means bots. Normal users get reverted transactions they still pay gas for. Gasless relayers simulate
++  first and would simply refuse, so those users get "try again" messages.
++- **Under 50/50 there's nothing to race for** (§2.2), so the bot pressure a cap would fight is mostly gone.
++- **The only real benefit is time.** It would stretch a whale's mint-out so the market can see it. One-per-transaction
++  already means 525 separate transactions, an estimated 45M gas, or about 1.5 blocks.
++- If you choose B anyway, I would add a cap of **5 mints per block**. That is at least 168 blocks, about 34 minutes, for a full mint-out.
+ 
+-### 2.2 Anti-snipe
++### 2.4 Graduation, fees and refunds
+ 
+-For the first **10 minutes** after a launch is created:
+-- ⚑ **DECISION:** a buy may receive at most **210,000 tokens (1% of supply)** per transaction,
+-- and at most **420,000 tokens (2%)** across all buys in one block.
++**Graduation** happens automatically and atomically, **inside the transaction of the last mint**.
++1. The last mint sets `graduated = true`, which lifts G10.
++2. It pays the escrowed fees (`MINTS × PRICE / 100`) to the Treasury.
++3. It calls `TacitPublicAmm.createPairAndAddLiquidityPublic(token, TAC, 30, …)` with `RESERVE` tokens and `MINTS × PRICE`
++   TAC, and `to = the mint contract`.
+ 
+-**Δ No per-person cap.** A per-wallet cap can't be enforced. Anyone can split funds across fresh addresses, and private buyers
+-arrive through Tacit's router from one-shot escrow addresses created per exit (`ConfidentialRouter.sol:953-956`, `:986-1036`).
+-So "one person" isn't visible on chain. Per-transaction and per-block caps are enforced exactly. This is documented in the UI.
++Why automatic, rather than a separate `graduate()` call:
++- There is never a "minted out but not graduated" state in which funds could get stuck.
++- If the AMM add reverts for any reason, the last mint reverts with it. The launch then just stays one mint short and
++  becomes refundable at the deadline.
++- Cost: the last minter's transaction carries the graduation gas. The UI shows this. On the gasless paths the relayer
++  quotes it from a simulation.
+ 
++**Refunds** (⚑ recommendation: refund the full amount, including the fee):
++- **Refund mode opens** when either condition holds:
++  - the deadline has passed and the launch hasn't minted out; or
++  - (**Δ**) Tacit's pool has been retired (`ConfidentialPool.successor() != 0`, `ConfidentialPool.sol:553`) before graduation.
++    Graduation could never succeed after retirement, because adds stop (`ConfidentialPool.sol:1482`).
++- `openRefunds()` can be called by anyone. It latches refund mode and emits an event. After that, `mint` reverts for good.
++- `refund(amount)`: the caller returns `amount` tokens (any amount, so split or transferred holdings also work) and receives
++  `amount × 1.01 × PRICE ÷ 20,000` TAC, rounded down. Returned tokens stay in the mint contract forever. Supply is
++  unchanged, so G1 holds.
++- **Why refund the fee too:** a failed launch then costs minters nothing but gas, and the Treasury only earns from launches
++  that succeed. That keeps the team's incentive aligned with launches that work, and makes for a cleaner trust story.
++  The cost: the Treasury's 1% arrives at graduation instead of with each mint, and the 20 TAC launch fee is all it gets
++  from a failed launch.
++- Solvency: escrowed TAC = `minted × 1.01 × PRICE`. Every minted token redeems at the same rate, rounded down, so the
++  escrow always covers every refund. Rounding dust stays in the contract.
++- Before graduation every minted token sits at a public address, because G10 blocks wraps. So every holder can refund,
++  including holders who received tokens by transfer.
++
+ ---
+ 
+ ## 3. Guarantees (each gets at least one test)
+ 
+ | # | Guarantee | Enforced by |
+ |---|---|---|
+-| G1 | Supply is exactly 21,000,000 per launch, and no one can ever mint more | The token mints once, in its constructor. There is no `mint` function and no owner |
+-| G2 | No presale and no team allocation; the creator buys at the same prices | All supply is minted to the curve. The curve has no privileged buyer path, and creation can include an optional initial buy priced by the same function |
+-| G3 | No admin powers over a launched token: no pause, blacklist, tax, upgrade or fee change | No owner or roles in the token or curve. Constants are immutable. No proxies |
+-| G4 | The curve stays solvent: the TAC it holds always covers selling back every token sold | Invariant `TAC.balanceOf(curve) ≥ R − R₀ + unclaimedCreatorFees`, with curve-favouring rounding. Fuzz and invariant tested |
+-| G5 | Graduation is permissionless and atomic, and happens once | `graduate()` can be called by anyone once 16.8M are sold. One transaction. A state flag prevents a second |
+-| G6 | Liquidity can never be withdrawn | LP shares are credited to the curve (`ConfidentialPool.sol:1503`). The curve has no call to `removeLiquidityPublic*` or `approveLpOperator`, and only the owner or its approved operator can remove (`TacitPublicAmm.sol:150-189`) |
+-| G7 | The only funds the TacForge team can touch are in the FeeVault, whose owner is a multisig | The FeeVault is the only contract with an owner. The owner can withdraw the vault's balance and nothing else |
+-| G8 | Anti-snipe caps (§2.2) apply for the first 10 minutes | Immutable constants plus the creation timestamp |
+-| G9 | Reentrancy guards on every state-changing external function; no `tx.origin` | Solady `ReentrancyGuard`. A test greps the bytecode and source for `ORIGIN` |
+-| **G10 (Δ new)** | **Until graduation, the token can't be deposited into `ConfidentialPool`. The block lifts automatically at graduation and can never come back** | Detailed in §4.2 |
+-| **G11 (Δ new)** | **No TacForge contract implements EIP-1271** | TAC gives Permit2 a standing allowance from every holder (`docs/TAC.md:150-152`). A contract that validated signatures could have its TAC moved by Permit2 |
+-| **G12 (Δ new)** | **Gasless paths are non-custodial.** A relayer can't change the action, raise its fee above the signed cap, or keep the user's funds | EIP-712 signatures bind the action, the fee cap and a deadline. The fee goes to `msg.sender` (§6) |
++| G1 | Supply is exactly 21,000,000 per launch, and no one can ever mint more | The token mints once, in its constructor, to the mint contract. There is no `mint`/`burn` function and no owner |
++| G2 | No presale and no team allocation. Every mint gives the same 20,000 tokens for the same price, the creator included | The whole supply goes to the mint contract. `mint(to)` takes no amount, and there is no privileged path |
++| G3 | No admin powers over a launched token: no pause, blacklist, tax, upgrade or fee change | No owner or roles in the token or mint contract. Constants are immutable. No proxies |
++| **G4 (r2)** | **Mints never exceed `MINTS`, and the escrow always covers every refund** | A counter plus the graduation latch. Invariant: before graduation, `TAC.balanceOf(mint) ≥ outstandingMintedTokens × 1.01 × PRICE ÷ 20,000` |
++| G5 | Graduation is automatic, atomic and happens exactly once, and the pool opens at exactly `MINTS × PRICE ÷ RESERVE` | It happens inside the last mint, behind a one-way flag |
++| G6 | Liquidity can never be withdrawn | LP shares are credited to the mint contract (`ConfidentialPool.sol:1503`). It never calls `removeLiquidityPublic*` or `approveLpOperator`, and only the owner or its approved operator can remove (`TacitPublicAmm.sol:150-189`) |
++| G7 | The only funds the TacForge team can touch are in the Treasury, owned by a multisig | The Treasury is the only contract with an owner. It receives the launch fees and graduated mint fees, and can withdraw its own balance and nothing else |
++| **G8 (r2)** | **Every mint transfers exactly 20,000 tokens, at most once per launch per transaction** | A constant mint size plus an EIP-1153 transient flag. **Δ** This replaces the brief's anti-snipe caps |
++| G9 | Reentrancy guards on every state-changing external function; no `tx.origin` | Solady `ReentrancyGuard`. A test checks the bytecode for `ORIGIN` |
++| G10 | Until graduation the token can't be deposited into `ConfidentialPool`. The block lifts automatically at graduation and can never come back | §4.2 |
++| G11 | No TacForge contract implements EIP-1271 | TAC gives Permit2 a standing allowance from every holder (`docs/TAC.md:150-152`) |
++| G12 | Gasless paths are non-custodial. A relayer can't change the action, raise its fee above the signed cap, or keep the user's funds | EIP-712 signatures bind the action, the fee cap and a deadline (§6) |
++| **G13 (r2)** | **Failed launches refund.** After the deadline, or after Tacit retires its pool, without a mint-out: anyone can open refunds, every holder can return minted tokens for the full TAC paid including the fee, and nothing can mint again. No admin | §2.4 |
+ 
+ ---
+ 
+ ## 4. Contracts
+ 
+-Foundry, Solidity 0.8.x, Solady primitives, **no proxies** (each launch's token and curve are full deployments), all
+-parameters immutable.
++Foundry, Solidity ≥ 0.8.28 (needed for transient storage; mainnet supports EIP-1153), Solady primitives, **no proxies**,
++all parameters immutable.
+ 
+ ### 4.1 `TacForgeFactory` (v0: capped; see §8)
+-- `createLaunch(LaunchParams p)`: deploys a `TacForgeToken` and a `TacForgeCurve`, then registers the token in
+-  `ConfidentialPool` with `registerWrappedAuto(token, 0)`. That call is permissionless (`ConfidentialPool.sol:1180-1190`),
+-  and our 18-decimal token passes its checks (`ReflectionLib.sol:504-528`). If `p` includes an initial buy, it runs at curve prices.
+-- `createLaunchBySig(LaunchParams p, CreatorAuth sig, Permit tacPermit)`: the gasless path (§6). Anyone may submit it.
+-- `LaunchParams`: name (≤ 32 bytes), ticker (≤ 11 bytes), metadata URI, creator fee recipient, optional initial buy and minimum tokens out.
+-- Records `isLaunch[curve]` and emits `LaunchCreated(...)` with everything shown in the launch flow.
+-- No owner. v0 constants: `MAX_LAUNCHES`, `R0`, the cap constants and the fee split.
++- `createLaunch(LaunchParams p)`:
++  - takes the 20 TAC launch fee and sends it to the Treasury;
++  - deploys a `TacForgeToken` and a `TacForgeMint`;
++  - registers the token in `ConfidentialPool` with `registerWrappedAuto(token, 0)`, which is permissionless
++    (`ConfidentialPool.sol:1180-1190`) and which our 18-decimal token passes (`ReflectionLib.sol:504-528`).
++- `createLaunchBySig(...)`: the gasless path (§6). Anyone may submit it.
++- `LaunchParams`: name (≤ 32 bytes), ticker (≤ 11 bytes), metadata URI, `PRICE` (within bounds).
++- Records `isLaunch[mint]` and emits `LaunchCreated(...)` with everything shown in the launch flow.
++- No owner. v0 constants: `MAX_LAUNCHES = 25`, the price bounds, the 20 TAC launch fee, the Treasury address and the Tacit addresses.
+ 
+ ### 4.2 `TacForgeToken`
+-- Solady `ERC20`, 18 decimals. Mints 21M once, in the constructor, to its curve. **No mint, no burn, no owner, no hooks other than G10.**
+-- **G10 rule:** in `_beforeTokenTransfer`, if `to == CONFIDENTIAL_POOL` and `!curve.graduated()`, revert `PrivateTransfersLockedUntilGraduation()`.
+-  - `graduated` is a one-way flag in the curve, set only inside `graduate()`.
++- Solady `ERC20`, 18 decimals. Mints 21M once, in its constructor, to its mint contract.
++  **No mint, no burn, no owner, no hooks other than G10.**
++- **G10 rule:** before each transfer, if `to == CONFIDENTIAL_POOL` and `!mint.graduated()`, revert `PrivateTransfersLockedUntilGraduation()`.
+   - Why this catches every deposit: every way into the pool ends with the pool pulling the token to itself, `safeTransferFrom(msg.sender → pool)`
+-    with a balance-delta check (`ReflectionLib.sol:456-475`). That covers a direct `wrap` (`ConfidentialPool.sol:1270-1310`), the
+-    public AMM (`TacitPublicAmm.sol:245-253` → `ConfidentialPool.sol:1459-1463`), the router, and `WrapTokenTipForwarder`
+-    (`WrapTokenTipForwarder.sol:114-138`).
+-  - Notes of this token can come only from wraps. It is an escrow asset with no Bitcoin link (`ReflectionLib.sol:529-535`),
+-    so before graduation no one can fund a TOKEN/TAC pool, publicly or privately.
+-  - An empty pool slot created early with `createPair` doesn't matter: graduation's add takes the founding branch whenever
+-    `totalShares == 0` (`TacitPublicAmm.sol:128-141`).
+-- **Why this wraps and trades after graduation** (decision 3, confirmed in code):
+-  - It is a plain external ERC-20 with no transfer fee, so registration accepts it (`ReflectionLib.sol:516-524`, scale `10^(18−8)`).
+-  - Escrow deposits and payouts work (`ReflectionLib.sol:456-475`, `:421-440`).
+-  - `ensurePair` needs only both assets registered (`ReflectionLib.sol:594`).
+-  - Public swaps (`TacitPublicAmm.sol:195-216`) and private swaps (`route`, `docs/BUILD-A-TACIT-DAPP.md:707-719`) share the same reserves.
+-  - It must **not** expose `MINTER()` returning the pool (`ReflectionLib.sol:517-519`), and it doesn't.
+-- `_givePermit2InfiniteAllowance()` returns `false`, so holders don't get Tacit-style Permit2 defaults. EIP-2612 `permit` is supported.
+-- `name()` is set by the creator. It is never "Tacit Token". **Δ** This avoids the canonical-factory naming (decision 3).
+-
+-### 4.3 `TacForgeCurve` (one per launch)
+-- `buy(tacIn, minTokensOut, to, deadline)` and `sell(tokensIn, minTacOut, to, deadline)`, plus quote views.
+-  - Fee: 1% of the TAC side. The FeeVault share is pushed on each trade. The creator share accrues, and `claimCreatorFees()` can be
+-    called by anyone and always pays the fixed creator recipient. A recipient that reverts therefore can't block trading.
+-  - Buys stop once 16.8M are sold. The last buy is trimmed to the exact remainder and refunds the excess TAC.
+-- `buyBySig` / `sellBySig`: the gasless path for holders of public TAC (§6).
+-- `graduate()`: permissionless, once.
+-  1. Sets `graduated = true`, which lifts G10 for this token.
+-  2. Floors the remaining 4.2M tokens and `R_raised` TAC to 10¹⁰ alignment.
+-  3. Calls `TacitPublicAmm.createPairAndAddLiquidityPublic(token, TAC, 30, …, to = address(this))`.
+-  4. **Retirement branch:** if `ConfidentialPool.successor() != 0`, graduation goes into the fallback market instead (§7).
+-- Holds the graduated LP forever: no function moves LP shares.
+-- No owner. Isn't upgradeable. Doesn't implement EIP-1271. Doesn't use `tx.origin`.
+-
+-### 4.4 `FeeVault`
+-Solady `Ownable`. The owner is the multisig address given at deploy. `withdraw(token, to, amount)` is `onlyOwner`. The owner can be
+-rotated by the owner. It has **no** power over any launch.
++    (`ReflectionLib.sol:456-475`). That covers a direct `wrap` (`ConfidentialPool.sol:1270-1310`), the public AMM
++    (`TacitPublicAmm.sol:245-253`), the router, and `WrapTokenTipForwarder` (`WrapTokenTipForwarder.sol:114-138`).
++  - No one can fund a TOKEN/TAC pool before graduation, so graduation's add always takes the founding branch
++    (`TacitPublicAmm.sol:128-141`).
++- **Why it wraps and trades after graduation:**
++  - registration accepts a plain external ERC-20 (`ReflectionLib.sol:516-524`);
++  - escrow and payout work (`ReflectionLib.sol:456-475`, `:421-440`);
++  - pair creation needs only both assets registered (`ReflectionLib.sol:594`);
++  - public and private swaps share the same reserves (`TacitPublicAmm.sol:195-216`; `docs/BUILD-A-TACIT-DAPP.md:707-719`).
++  - It must not expose a `MINTER()` that returns the pool (`ReflectionLib.sol:517-519`).
++- `_givePermit2InfiniteAllowance()` returns `false`. EIP-2612 `permit` is supported. `name()` is set by the creator and is never "Tacit Token".
++- **Pre-graduation trading elsewhere:** tokens are freely transferable before graduation (except into Tacit's pool), so
++  someone could open an outside market, for example on Uniswap. That can't be stopped without making the token
++  non-transferable. ⚑ Recommendation: allow it. A transfer lock would also break refunds after a transfer, and gifting.
+ 
+-### 4.5 `TacForgeActivator` (Δ new; see §6.2)
+-A permissionless helper that runs a Tacit `exitAndExecute` recipe and pays the recipe's TAC tip to whoever runs it. It holds a tip
+-only within a transaction, or until it is refunded.
++### 4.3 `TacForgeMint` (one per launch)
++- Immutables: `TOKEN`, `PRICE`, `FEE = PRICE / 100`, `MINT_SIZE = 20,000e18`, `MINTS = 525`, `RESERVE = 10,500,000e18`,
++  `DEADLINE`, plus the Tacit and Treasury addresses.
++- `mint(to)`:
++  - checks it isn't graduated, not refunding, `now ≤ DEADLINE`, the Tacit pool isn't retired, and this is the transaction's first mint of this launch;
++  - pulls `PRICE + FEE` TAC from `msg.sender`;
++  - sends 20,000 tokens to `to`;
++  - `minted += 1`, and if `minted == MINTS`, graduates (§2.4).
++- `mintBySig(to, auth, permit)`: the gasless path for holders of public TAC (§6).
++- `openRefunds()` and `refund(amount)`: §2.4.
++- Holds the graduated LP forever. No function moves LP shares.
++- No owner, not upgradeable, no EIP-1271, no `tx.origin`.
+ 
++### 4.4 `Treasury`
++Solady `Ownable`. Its owner is the multisig address given at deploy. `withdraw(token, to, amount)` is `onlyOwner`, and the
++owner can be rotated by the owner. It has **no** power over any launch.
++
++### 4.5 `TacForgeActivator`
++A permissionless helper that runs a Tacit `exitAndExecute` recipe and pays the recipe's TAC tip to whoever runs it (§6.2).
++
+ ---
+ 
+ ## 5. Privacy model (what the UI must say)
+ 
+-- **Before graduation:** a buy can be *funded* privately. A TAC note exits through `ConfidentialRouter.exitAndExecute` to a one-shot
+-  escrow, which calls `curve.buy`. The buyer's identity is unlinkable (`ConfidentialRouter.sol:953-956`), but the buy amount is public
+-  and the tokens land at the address the buyer chose. **Tokens can't be made private until graduation** (G10).
++- **During the mint:** a mint can be *paid for* privately. A TAC note exits through `ConfidentialRouter.exitAndExecute` to
++  a one-shot escrow, which calls `mint` (`ConfidentialRouter.sol:953-956`). **r2:** every mint is identical (20,000 tokens
++  for `1.01 × PRICE`), so a mint reveals no size, only that one more mint happened. The tokens land at the address the
++  minter chose, so a fresh address is recommended. **Tokens can't be made private until graduation** (G10).
+   Disclosure: **"Private transfers unlock at graduation."**
+-- **After graduation:** trading is private by default through Tacit's confidential AMM (`route`, relayed with the fee inside
+-  the proof). Public swaps through `TacitPublicAmm` hit the same reserves.
+-- **Always public:** curve trade sizes, AMM reserves and their changes (so a lone swap's size shows), and the creator's fee address.
+-  Whoever proves an op sees its witness (`docs/BUILD-A-TACIT-DAPP.md:1345-1371`).
+-- **Δ** The brief said "trading is private by default". Before graduation that holds only for the funding side, because of decision 4.
++- **After graduation:** trading is private by default through Tacit's confidential AMM (`route`, relayed with the fee inside the proof).
++- **Always public:** mint count, refunds, AMM reserves and their changes. Whoever proves an op sees its witness
++  (`docs/BUILD-A-TACIT-DAPP.md:1345-1371`).
+ 
+ ---
+ 
+-## 6. Gas in TAC: no ETH for traders, and for creators
++## 6. Gas in TAC: no ETH for minters and creators
+ 
+-What Tacit already provides, and what it doesn't:
+ - Tacit's relay settles TAC-fee ops with the fee inside the proof (`docs/BUILD-A-TACIT-DAPP.md:1304`, `:1310`).
+-- `TacitGasRelay` executes TAC-paid orders, but only against targets allowlisted at deploy (`TacitGasRelay.sol:177`). It can't call TacForge.
+-- Tacit's relay **only auto-activates ETH exits** (`worker-relay/src/lib/exit-activate.js:81-84`), with a 1.5M gas cap
+-  (`worker-relay/src/lib/config.js:407`). It will settle a TAC exit into a recipe escrow, but it won't run the recipe's calls.
+-  Anyone may run them with `activateExit` (`ConfidentialRouter.sol:1060-1066`), which pays its caller nothing.
++- `TacitGasRelay` only calls targets allowlisted at deploy (`TacitGasRelay.sol:177`), so it can't call TacForge.
++- Tacit's relay only auto-activates ETH exits (`worker-relay/src/lib/exit-activate.js:81-84`).
+ 
+-So TacForge adds two small, non-custodial paths. **The gasless-launch goal is achievable.**
++So TacForge adds two non-custodial paths:
+ 
+ ### 6.1 Public TAC in a wallet, no ETH
+-`createLaunchBySig`, `buyBySig` and `sellBySig` take:
+-- the user's **EIP-712 signature** over the exact action, a `maxRelayerFee` in TAC and a deadline;
+-- an EIP-2612 `permit` on TAC, which TAC supports (`docs/TAC.md:150-152`).
++`createLaunchBySig` and `mintBySig` take an EIP-712 signature over the exact action, a `maxRelayerFee` in TAC and a
++deadline, plus an EIP-2612 `permit` on TAC. Anyone may submit. The relayer's fee, at most the signed cap, goes to
++`msg.sender`. Nonces are used once.
+ 
+-Anyone may submit. The relayer fee (at most the signed cap) goes to `msg.sender`. Nonces are consumed once. Signatures are verified with
+-Solady `SignatureCheckerLib`, which accepts EOAs and smart-wallet signers. **TacForge contracts themselves never validate
+-signatures *as* signers** (G11).
++### 6.2 Private TAC (a note in the pool), no ETH
++1. The user builds an `unwrap` of a TAC note to `escrowAddressFor(recipe)`, with Tacit's relay fee in TAC inside the proof
++   (`worker/src/confidential-settle.js:69-100`).
++2. The recipe approves TAC, calls `createLaunch(...)` or `mint(to)`, then pays a TAC tip to `TacForgeActivator`.
++3. Anyone calls `TacForgeActivator.activate(recipe)`, which calls `router.activateExit(recipe)`
++   (`ConfidentialRouter.sol:1060-1066`) and pays the tip to its caller.
++4. If nobody activates, `reclaimExit` returns everything after the deadline (`ConfidentialRouter.sol:1089-1100`).
+ 
+-### 6.2 Private TAC (a note in the confidential pool), no ETH
+-1. The user builds an `unwrap` of a TAC note **to `escrowAddressFor(recipe)`**, with Tacit's relay fee in TAC inside the proof.
+-   Tacit's relay accepts `unwrap` jobs carrying a recipe, and the worker checks only its shape (`worker/src/confidential-settle.js:69-100`).
+-2. The recipe's calls are `createLaunch(...)` or `curve.buy(...)`, then **a TAC tip to `TacForgeActivator`** with a refund address.
+-3. Anyone calls `TacForgeActivator.activate(recipe)`. That calls `router.activateExit(recipe)`, which runs the batch, then pays the tip
+-   to `msg.sender`. If someone else activates directly through the router, the tip stays credited to the escrow and can be returned
+-   permissionlessly to the refund address. If nobody activates, Tacit's `reclaimExit` returns everything to the recipe's
+-   recipient after the deadline (`ConfidentialRouter.sol:1089-1100`).
+-4. TacForge runs a public activator bot. Anyone can run their own, so no single relayer is required.
++The last mint's gas includes graduation, and creating a launch deploys two contracts. Both are paid in TAC on these paths.
+ 
+-What remains: **creating** a launch costs about 3M gas (two contract deployments, estimate to be measured in Phase 2). With either
+-path the creator pays that in TAC, so it is "no ETH", not "free".
+-
+ ---
+ 
+-## 7. Pool replacement (decision 5)
++## 7. Pool replacement
+ 
+-**Finding:** Tacit records its successor on chain. `ConfidentialPool.successor()` is a public pointer (`ConfidentialPool.sol:553`),
+-set once by `createNextGen` (`:1125-1150`), with the event `GenerationRetired(successor)` (`:774`). After retirement, removals stay
+-open (`applyPublicRemoveLiquidity` has no `notRetired`, `ConfidentialPool.sol:1510-1517`; `docs/DEPLOYMENTS.md:352-357`), but swaps
+-and adds stop (`:1482`, `:1552`).
++**Finding:** `ConfidentialPool.successor()` is a public, set-once pointer (`ConfidentialPool.sol:553`, `:1125-1150`). After
++retirement, removals stay open (`:1510-1517`; `docs/DEPLOYMENTS.md:352-357`), but adds and swaps stop (`:1482`, `:1552`).
+ 
+-**Why a "migrate to the successor" function can't be written safely yet:**
+-1. The successor's code is chosen by the steward, the Tacit ops multisig (`SPEC.md:911`), and we don't know its interface. Its public
+-   AMM isn't discoverable on chain, because `PUBLIC_AMM` is `internal` (`ConfidentialPool.sol:255`).
+-2. Each pool generation mints **its own TAC ERC-20** (`docs/TAC.md:156-158`). The TAC we would remove from the old pool isn't the
+-   successor's TAC, so there is no atomic way to re-add it.
+-3. Pushing locked liquidity into code we haven't seen would hand the Tacit multisig control over it. That conflicts with "no admin keys anywhere".
++**v0 (the owner, r2): the fallback market is deferred to v1.** In v0:
++- **Before graduation:** retirement opens refunds immediately (G13). Minters get everything back.
++- **After graduation:** the locked liquidity stays in the retired pool. It can no longer trade there, and v0 has no way to
++  move it. **This is a disclosed risk.**
+ 
+-**Δ Proposed instead (needs your approval): a permissionless retirement fallback.**
+-- `retire()` may be called by anyone, once, only when `ConfidentialPool.successor() != 0`. It removes the curve's LP shares from the
+-  retired pool into the curve, and opens a **fallback constant-product market inside the curve**:
+-  - same 30 bps fee;
+-  - same TOKEN / old-TAC reserves;
+-  - no LP withdrawal function, so liquidity stays locked forever and keeps trading, publicly.
+-- If retirement happens before graduation, `graduate()` founds that fallback market directly.
+-- The pool's own locked `MINIMUM_LIQUIDITY` stays in the old pool.
+-- A move into the successor stays an open question for Tacit. It could be added in v1 once the successor interface and TAC
+-  identity across generations are known.
++**v1 (after a human audit):** a permissionless `retire()` that moves the locked LP into a public fallback market inside the
++mint contract, with no withdrawal function. Migrating to the successor pool stays an open question for Tacit
++(`docs/QUESTIONS-FOR-TACIT.md` Q1–Q3).
+ 
+-Until then the risk is disclosed: "If Tacit replaces its pool, graduated tokens trade in TacForge's own public fallback market, not
+-Tacit's private AMM."
+-
+ ---
+ 
+-## 8. Rollout (decision 7)
++## 8. Rollout
+ 
+-- **No testnet:** as far as the repo shows, no Tacit confidential-pool relay or prover runs on any testnet.
+-- **Phase 3 = capped mainnet beta.** A `v0` factory with hard-coded caps:
+-  - ⚑ **DECISION:** `MAX_LAUNCHES = 25`;
+-  - TAC raised per launch is capped by `3 · R₀` (§2.1).
+-  Otherwise its code is identical to v1. No admin key, no pause.
+-- **v1:** the same code with `MAX_LAUNCHES` removed, deployed only after a **human** audit.
++- As far as the repo shows, no testnet runs Tacit's `ConfidentialPool`. Tacit's Sepolia mirror is the ETH-only
++  `TacitEvmPool` (`docs/DEPLOYMENTS.md:318-323`).
++- **Phase 3 = capped mainnet beta.** A `v0` factory with `MAX_LAUNCHES = 25` and `PRICE ≤ 10 TAC`, so at most 5,250 TAC
++  is raised per launch. Otherwise its code is identical to v1. No admin key, no pause.
++- **v1:** no launch cap, the retirement fallback, and price bounds re-set. Deployed only after a **human** audit.
+ - **Never deploy without the owner's explicit go-ahead.** Scripts read `.env`. Keys are never hardcoded or printed.
+ 
+ ---
+ 
+ ## 9. Testing bar (Phase 2)
+ 
+-- **Unit:** at least one test per guarantee G1–G12.
+-- **Fuzz:** curve math (buy then sell round trips never profit, rounding direction, caps).
+-- **Invariant:** supply constant (G1), solvency (G4), single graduation (G5).
+-- **Mainnet fork** against the real `ConfidentialPool` / `TacitPublicAmm` / `ConfidentialRouter`:
+-  - create → buys and sells → a pre-graduation pool deposit reverts (G10) → graduate into the real AMM → public swap through
+-    `TacitPublicAmm` → a post-graduation `wrap` succeeds as a pending deposit.
++- **Unit:** at least one test per guarantee G1–G13, including:
++  - every mint gives exactly 20,000 tokens;
++  - a second mint in the same transaction reverts;
++  - the mint count never exceeds `MINTS`, and mint number 526 reverts;
++  - graduation happens exactly once, in the last mint;
++  - the pool's opening reserves and price equal the spec;
++  - nothing can mint after graduation, after the deadline, or in refund mode;
++  - refunds return TAC to every minter (many minters, including transferred and partial holdings);
++  - retirement opens refunds.
++- **Fuzz:** refund math (any sequence of mints, transfers and partial refunds: no one gets more than they paid per token,
++  the escrow never goes short, and everyone can refund); the price bounds and alignment.
++- **Invariant:** supply constant (G1); `minted ≤ MINTS` (G4); escrow solvency before graduation (G4); a single graduation (G5).
++- **Mainnet fork** against the real `ConfidentialPool`, `TacitPublicAmm` and `ConfidentialRouter`:
++  - create → 525 mints → a deposit into the pool before graduation reverts (G10) → the last mint graduates into the real AMM
++    → the pool's reserves equal the spec → a public swap → a `wrap` after graduation succeeds.
+   - **Router call shape:** TAC is minted to a recipe escrow by impersonating the pool (TAC's `MINTER()` is the pool,
+-    `docs/TAC.md:135-137`), then `TacForgeActivator.activate(recipe)` runs `curve.buy` through the real router's `activateExit`.
+-    This tests our recipe without needing an SP1 proof.
+-  - **Retirement:** the pool's `successor` slot is set with `vm.store`, then `retire()` and the fallback market are tested.
+-- **Δ Not in Phase 2:** end-to-end private swaps, which need real SP1 proofs. No Succinct budget (decision 6); asked of Tacit.
+-- At least 95% line and branch coverage on our code. Slither clean, or each finding justified in `docs/SECURITY.md`.
++    `docs/TAC.md:135-137`). Then `TacForgeActivator.activate(recipe)` runs `mint` through the real router.
++  - **Retirement:** the pool's `successor` slot is set with `vm.store`. Then minting stops and refunds open.
++- **Not in Phase 2 (Δ):** end-to-end private swaps, which need real SP1 proofs (decision 6, asked of Tacit).
++- At least 95% line and branch coverage. Slither clean, or each finding justified in `docs/SECURITY.md`.
+ 
+ ---
+ 
+ ## 10. Rug-check panel (reads live chain state; never a hard-coded PASS)
+ 
+-For each launch it checks:
+-- the token's `totalSupply == 21M`, and the curve held the whole supply at launch (from creation logs);
+-- no owner function on the token or curve;
+-- the code hashes match the factory's deployed templates, and `isLaunch[curve]` is true;
+-- the fee split and caps read from immutables;
+-- `graduated` and the G10 lock state;
+-- after graduation: `lpShares[poolId][curve]` equals what graduation minted, and `lpOperator[curve] == 0`;
+-- `ConfidentialPool.successor()`;
+-- the pool reserves.
++For each launch:
++- `totalSupply == 21M`, and the mint contract held the whole supply at creation;
++- no owner function;
++- the code hashes match the factory's, and `isLaunch[mint]` is true;
++- `PRICE`, `MINTS`, `minted`, `DEADLINE` and the refund state;
++- the escrow covers outstanding refunds;
++- `graduated` and the G10 lock;
++- after graduation: the mint contract's LP shares and the absence of any LP operator;
++- `ConfidentialPool.successor()`.
+ 
+ A check that can't be read shows "unknown", never "pass".
+ 
+ ---
+ 
+-## 11. Risk notice (decision 9), shown in the footer and launch flow
++## 11. Risk notice (footer and launch flow)
+ 
+-- Tacit's own security reviews are AI-assisted. None lists a human audit firm (`audit/AUDITS.md:3-32`). TacForge v0 is unaudited.
+-- Curve trade sizes are public. Private transfers unlock at graduation.
+-- Creators and traders need no ETH, but pay gas in TAC to whoever relays.
+-- If Tacit replaces its pool, graduated tokens move to a public fallback market (§7).
++- Tacit's security reviews were done by AI models, and none lists a human audit firm (`audit/AUDITS.md:3-7`). TacForge v0 is unaudited.
++- Private transfers unlock at graduation. Mint and refund activity is public.
++- No ETH needed: gas is paid in TAC to whoever relays.
++- If Tacit retires its pool after a token graduates, that token's locked liquidity stops trading. v0 can't move it.
++- Prices are in TAC, so USD values move with TAC.
+ - Footer: "TacForge — built on Tacit. Community project, not official Tacit." Contract addresses, GitHub and audit links.
+ - Never TacPad's name, copy or visuals.
+ 
+@@ -294,12 +340,11 @@
+ 
+ ## 12. Later: Bitcoin-born tokens (not in v0/v1)
+ 
+-`TacForgeCurve` only requires that it holds a token's entire 21M supply at open, so a canonical bridged TAC-style token could use it.
+-**But the G10 griefing fix needs a transfer hook, and Tacit's canonical ERC-20 has none** (`CanonicalBridgedERC20.sol:42-113`).
+-Bitcoin-born launches would therefore need the price-sync defence (Phase 1 §3, option ii). That is a separate spec.
++Tacit's canonical ERC-20 has no transfer hook (`CanonicalBridgedERC20.sol:42-113`), so G10 can't apply to it. Bitcoin-born
++launches would need a different defence against an early-founded pool. That is a separate spec.
+ 
+ ---
+ 
+ ## 13. Out of scope for Phase 2
+ 
+-The web app (Phase 4), the public API and MCP server (Phase 4), the activator bot and relayer service (Phase 3), and deployments.
++The web app, the public API and MCP server (Phase 4), the activator and relayer bots (Phase 3), and deployments.

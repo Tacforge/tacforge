@@ -1,0 +1,648 @@
+Warning: optimizer settings and `viaIR` have been disabled for accurate coverage reports.
+If you encounter "stack too deep" errors, consider using `--ir-minimum` which enables `viaIR` with minimum optimization resolving most of the errors
+Compiling 48 files with Solc 0.8.30
+Solc 0.8.30 finished in 1.38s
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to pure
+   --> src/TacForgeMint.sol:325:5:
+    |
+325 |     function refundQuote(uint256 amount) public view returns (uint256) {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Analysing contracts...
+Running tests...
+
+Ran 11 tests for test/Security.t.sol:FactoryTest
+[PASS] test_constructorRejectsBadConfig() (gas: 5310190)
+[PASS] test_launchFeeGoesToTreasury() (gas: 4499555)
+[PASS] test_launchRecordsAndEvent() (gas: 4570904)
+[PASS] test_launchWithoutFeeReverts() (gas: 64230)
+[PASS] test_mintConstructorRejectsBadConfig() (gas: 2009821)
+[PASS] test_nameRules() (gas: 9626467)
+[PASS] test_reservedNamesAndTickersRejected() (gas: 6800264)
+[PASS] test_symbolAndUriRules() (gas: 4801526)
+[PASS] test_tokenConstructorRejectsZeroPool() (gas: 315262)
+[PASS] test_v0_launchCapIs25() (gas: 110361490)
+[PASS] test_v0_noCreatorPriceChoice_everyLaunchIsFixedAt025() (gas: 8921646)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 37.46ms (35.72ms CPU time)
+
+Ran 4 tests for test/Security.t.sol:ReentrancyTest
+[PASS] test_G9_factoryCannotBeReentered() (gas: 4606393)
+[PASS] test_G9_mintCannotBeReentered() (gas: 344955)
+[PASS] test_G9_refundCannotBeReentered() (gas: 479185)
+[PASS] test_G9_treasuryWithdrawCannotBeReentered() (gas: 856348)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 4.82ms (3.00ms CPU time)
+
+Ran 8 tests for test/Security.t.sol:ActivatorTest
+[PASS] test_G9_activatorHasNoOrigin() (gas: 1025172)
+[PASS] test_activateCannotBeReentered() (gas: 84452)
+[PASS] test_activatorRunsRecipeAndPaysTipToBot() (gas: 324366)
+[PASS] test_badRefundAddressRejected() (gas: 122543)
+[PASS] test_constructorRejectsZero() (gas: 242880)
+[PASS] test_directRouterActivationReturnsTipToUser() (gas: 266471)
+[PASS] test_graduatingMintThroughRouterSweepsBountyToUser() (gas: 202484734)
+[PASS] test_zeroTipAndNoopCredit() (gas: 287008)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 2.74s (2.74s CPU time)
+
+Ran 14 tests for test/Gasless.t.sol:GaslessTest
+[PASS] test_G12_createLaunchBySig_creatorNeedsNoEth() (gas: 4529516)
+[PASS] test_G12_createLaunchBySig_guards() (gas: 4691105)
+[PASS] test_G12_digestMatchesStandardEip712() (gas: 31480)
+[PASS] test_G12_expiredSignatureRejected() (gas: 76273)
+[PASS] test_G12_mintBySigWithPermit_noApprovalTxNoEth() (gas: 353449)
+[PASS] test_G12_mintBySig_permitFrontRunStillWorks() (gas: 373071)
+[PASS] test_G12_refundBySig_feeComesOutOfPayout() (gas: 503163)
+[PASS] test_G12_refundBySig_guards() (gas: 787395)
+[PASS] test_G12_relayerCannotChargeMoreThanSigned() (gas: 183846)
+[PASS] test_G12_relayerCannotRedirectTheTokens() (gas: 215176)
+[PASS] test_G12_signatureCannotBeReplayed() (gas: 358661)
+[PASS] test_G12_signatureForOneLaunchDoesNotWorkOnAnother() (gas: 4662824)
+[PASS] test_G12_wrongSignerRejected() (gas: 212790)
+[PASS] test_bountyGoesToTheRelayerThatPaysGraduationGas() (gas: 202495480)
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 2.74s (2.74s CPU time)
+
+Ran 4 tests for test/Fuzz.t.sol:TransferLockFuzzTest
+[PASS] testFuzz_freeAfterGraduation(uint16,address,uint256) (runs: 1000, μ: 87505, ~: 88382)
+[PASS] testFuzz_lockedBeforeGraduation(uint8,address,uint256) (runs: 1000, μ: 119786, ~: 119838)
+[PASS] testFuzz_lockedTransferToPoolUsesTheG10Error(uint8,uint256) (runs: 1000, μ: 38377, ~: 38430)
+[PASS] testFuzz_returnToMintAlwaysAllowed(uint8,uint256) (runs: 1000, μ: 53847, ~: 54080)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 3.31s (904.34ms CPU time)
+
+Ran 28 tests for test/Adversary.t.sol:AdversaryTest
+[PASS] test_ACCEPTED_I2_permissive1271WalletIsDrainable() (gas: 520963)
+[PASS] test_ACCEPTED_I3_strandedActivatorTacIsClaimableByAnyone() (gas: 1957322)
+[PASS] test_ACCEPTED_I4_mintAndRefundShareNonceSpace() (gas: 419226)
+[PASS] test_ACCEPTED_L3_thirdPartyZeroFeeFrontRunBurnsRelayerGas() (gas: 368534)
+[PASS] test_ACCEPTED_L4_signerRevokesAfterSigning() (gas: 246946)
+[PASS] test_ACCEPTED_activatorPathBountyGoesToUser() (gas: 204013191)
+[PASS] test_BLOCKED_deadlineEdgeOverlap() (gas: 404107)
+[PASS] test_BLOCKED_factoryParamSwapAndCrossChain() (gas: 4727433)
+[PASS] test_BLOCKED_factoryTypehashMismatch() (gas: 49876)
+[PASS] test_BLOCKED_frontRunnerCannotRaiseFeeOrRedirect() (gas: 266314)
+[PASS] test_BLOCKED_hostileRouterDoubleCreditTip() (gas: 2317085)
+[PASS] test_BLOCKED_hostileRouterDoubleMint() (gas: 2349977)
+[PASS] test_BLOCKED_hostileRouterReentersActivate() (gas: 2012529)
+[PASS] test_BLOCKED_payerIsMintContractOrActivator() (gas: 1703594)
+[PASS] test_BLOCKED_refundFeeTheft() (gas: 560456)
+[PASS] test_BLOCKED_refundRoundingExploit() (gas: 472374)
+[PASS] test_BLOCKED_replayAcrossChains() (gas: 215360)
+[PASS] test_BLOCKED_replayAcrossLaunches() (gas: 216438)
+[PASS] test_BLOCKED_replayAfterNonceUsed_viaMalleableVariants() (gas: 412874)
+[PASS] test_BLOCKED_replayFactorySigOnMint() (gas: 217493)
+[PASS] test_BLOCKED_replayMintSigAsRefundSig() (gas: 397746)
+[PASS] test_BLOCKED_tipLeaksToNextActivator() (gas: 2046879)
+[PASS] test_BLOCKED_zeroAddressPayerWithGarbageSig() (gas: 85968)
+[PASS] test_FIXED_I1_delegatedEoaStillRejectsOtherKeys() (gas: 344711)
+[PASS] test_FIXED_I1_eip7702DelegatedEoaCanUseGaslessPaths() (gas: 456550)
+[PASS] test_FIXED_L1_graduationBountyGoesToTheRelayer() (gas: 202495083)
+[PASS] test_FIXED_L2_launchAuthCanBeCancelled() (gas: 223965)
+[PASS] test_FIXED_L2_signedAuthCanBeCancelled() (gas: 229324)
+Suite result: ok. 28 passed; 0 failed; 0 skipped; finished in 4.96s (4.96s CPU time)
+
+Ran 51 tests for test/Guarantees.t.sol:GuaranteesTest
+[PASS] test_G10_wrapRevertsBeforeGraduation() (gas: 378997)
+[PASS] test_G10_wrapWorksAfterGraduation() (gas: 202518226)
+[PASS] test_G11_noContractValidatesSignatures() (gas: 24537)
+[PASS] test_G13_anyoneOpensRefundsAfterDeadline_once() (gas: 153863)
+[PASS] test_G13_cannotOpenRefundsBeforeDeadlineWithoutRetirement() (gas: 351301)
+[PASS] test_G13_cannotRefundMoreThanHeld() (gas: 393352)
+[PASS] test_G13_mintOnTheDeadlineSecondStillWorks() (gas: 267565)
+[PASS] test_G13_noMintAfterDeadline() (gas: 171093)
+[PASS] test_G13_noMintOnceRefundsOpen() (gas: 249883)
+[PASS] test_G13_noRefundBeforeFailureOrAfterGraduation() (gas: 202601630)
+[PASS] test_G13_partialRefundsAddUp() (gas: 545180)
+[PASS] test_G13_poolRetirementOpensRefundsImmediatelyAndStopsMints() (gas: 1008696)
+[PASS] test_G13_refundReturnsFullPriceAndFeeToEveryMinter() (gas: 13472442)
+[PASS] test_G13_zeroRefundReverts() (gas: 58741)
+[PASS] test_G14_cannotBeRelockedAfterGraduation() (gas: 202567947)
+[PASS] test_G14_refundStillWorksWhileLocked() (gas: 422885)
+[PASS] test_G14_tokenHasNoPermit2Default() (gas: 9231)
+[PASS] test_G14_transferBetweenHoldersRevertsBeforeGraduation() (gas: 397080)
+[PASS] test_G14_transfersWorkAfterGraduation() (gas: 202574504)
+[PASS] test_G15_bountyIsExactlyAllTheFees() (gas: 24567)
+[PASS] test_G15_feesStayEscrowedUntilGraduation() (gas: 19308110)
+[PASS] test_G15_graduationBountyPaidOnceOnlyOnTheGraduatingMint() (gas: 211843583)
+[PASS] test_G15_mintFeesAreTheBounty_treasuryGetsOnlyTheLaunchFee_creatorGetsNothing() (gas: 202483872)
+[PASS] test_G15_noBountyForAFailedLaunch() (gas: 202099226)
+[PASS] test_G16_preSeededPoolMakesGraduationPending_thenRefundsInFull() (gas: 321993947)
+[PASS] test_G1_supplyIsExactly21MillionAllHeldByMintContract() (gas: 23871)
+[PASS] test_G1_supplyUnchangedAcrossGraduation() (gas: 202427058)
+[PASS] test_G1_supplyUnchangedAcrossRefunds() (gas: 3172198)
+[PASS] test_G1_tokenHasNoMintOrBurnEntryPoint() (gas: 103959)
+[PASS] test_G2_creatorMintsAtTheSamePriceAsEveryone() (gas: 484204)
+[PASS] test_G2_creatorStartsWithNoTokens() (gas: 18428)
+[PASS] test_G2_mintTakesNoAmount() (gas: 28375)
+[PASS] test_G3_noAdminEntryPointsOnTokenOrMint() (gas: 510149)
+[PASS] test_G3_noDelegatecallOrSelfdestruct() (gas: 69619386)
+[PASS] test_G3_onlyMintContractCanUnlockToken() (gas: 79380)
+[PASS] test_G4_escrowHoldsExactlyPriceAndFeePerMint() (gas: 7187177)
+[PASS] test_G4_mintCountNeverExceedsCap() (gas: 202565738)
+[PASS] test_G5_graduatesExactlyOnceInTheLastMint() (gas: 202671850)
+[PASS] test_G5_graduatesIntoAPreCreatedEmptySlot() (gas: 202535615)
+[PASS] test_G5_poolOpensAtSpecPriceAndReserves() (gas: 202490540)
+[PASS] test_G6_mintContractExposesNoLiquidityMovingFunction() (gas: 202549557)
+[PASS] test_G6_noOneCanRemoveTheLockedLiquidity() (gas: 202550176)
+[PASS] test_G7_treasuryAddressIsImmutableEverywhere() (gas: 13705)
+[PASS] test_G7_treasuryOnlyOwnerCanWithdraw() (gas: 141684)
+[PASS] test_G7_treasuryOwnershipCannotBeRenounced() (gas: 39693)
+[PASS] test_G8_badRecipientsRejected() (gas: 284459)
+[PASS] test_G8_everyMintIsExactly20000() (gas: 5711010)
+[PASS] test_G8_oneMintEachOnTwoLaunchesInOneTransactionIsAllowed() (gas: 5194272)
+[PASS] test_G8_secondMintInTheSameTransactionReverts() (gas: 663202)
+[PASS] test_G9_noTxOrigin() (gas: 35296173)
+[PASS] test_fixedPriceForEveryLaunch() (gas: 4456728)
+Suite result: ok. 51 passed; 0 failed; 0 skipped; finished in 21.25s (38.67s CPU time)
+Warning: Failure from "~/tacforge/contracts/cache/invariant/failures/InvariantEarly/invariant_G15_treasuryOnlyEverHasTheLaunchFee" file was ignored because test contract bytecode has changed.
+Warning: Failure from "~/tacforge/contracts/cache/invariant/failures/InvariantEarly/invariant_G16_graduationFailureNeverTrapsOrLeaksFunds" file was ignored because test contract bytecode has changed.
+Warning: Failure from "~/tacforge/contracts/cache/invariant/failures/InvariantNearGraduation/invariant_G15_treasuryOnlyEverHasTheLaunchFee" file was ignored because test contract bytecode has changed.
+Warning: Failure from "~/tacforge/contracts/cache/invariant/failures/InvariantNearGraduation/invariant_G16_graduationFailureNeverTrapsOrLeaksFunds" file was ignored because test contract bytecode has changed.
+
+Ran 23 tests for test/Adversary2.t.sol:Adversary2Test
+[PASS] testFuzz_BLOCKED_refundSplitsNeverInsolvent(uint16,uint256) (runs: 1000, μ: 10717715, ~: 10220915)
+[PASS] testFuzz_CHECK_sqrtEquivalence(uint64,uint64) (runs: 1000, μ: 5863, ~: 5863)
+[PASS] test_BLOCKED_launchSigParamSwapCrossFactoryAndReplay() (gas: 12856275)
+[PASS] test_BLOCKED_mintAndDumpIsUnprofitableForNonLastMinter() (gas: 206924735)
+[PASS] test_BLOCKED_oldTypehashSignatureRejected() (gas: 239912)
+[PASS] test_BLOCKED_preCreatedEmptyPairDoesNotBlockGraduation() (gas: 207011663)
+[PASS] test_BLOCKED_preSeededPoolMakesGraduationPendingAndRefundsStaySolvent() (gas: 342518059)
+[PASS] test_BLOCKED_retirementAtLastMinusOneRefundsEveryoneInFull() (gas: 325362742)
+[PASS] test_BLOCKED_tokenDonationCannotMovePrice() (gas: 206961536)
+[PASS] test_BLOCKED_whaleBuyAllAndDumpLoses() (gas: 206927962)
+[PASS] test_CHECK_directDeployHasFixedPriceAndIsNotALaunch() (gas: 4615633)
+[PASS] test_CHECK_escrowExactAtGraduationAndGas() (gas: 206896521)
+[PASS] test_CHECK_expectedSharesMatchTacitIsqrtExactly() (gas: 206969846)
+[PASS] test_CHECK_newConstantsAre1e10AlignedAndBountyCovered() (gas: 4543932)
+[PASS] test_CHECK_refundQuoteExactPerMint() (gas: 4499277)
+[PASS] test_CHECK_relayerOnLastSignedMintKeepsBounty() (gas: 206956793)
+[PASS] test_CHECK_treasuryGetsOnlyLaunchFee() (gas: 206915324)
+[PASS] test_CHECK_typehashesMatchIndependentStrings() (gas: 44291)
+[PASS] test_FINDING_I1_tacDonationIsStrandedButCannotMovePrice() (gas: 207012622)
+[PASS] test_FINDING_I2_minSharesOutIsAMinimumNotEquality() (gas: 207023792)
+[PASS] test_FINDING_L1_lastMintIsNetProfitableRace() (gas: 206928505)
+[PASS] test_FINDING_L1_relayerCanTakeLastMintAheadOfSignedUser() (gas: 207106836)
+[PASS] test_FINDING_L1_snipedLastMinterLosesOnlyGas() (gas: 207053415)
+Suite result: ok. 23 passed; 0 failed; 0 skipped; finished in 211.48s (45.44s CPU time)
+
+Ran 8 tests for test/Invariant.t.sol:InvariantEarly
+[PASS] invariant_G13_noOneRefundedMoreThanPaid() (runs: 1000, calls: 256000, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | mint            | 25519 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | openRefunds     | 25646 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | privilegedPoke  | 25290 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | refund          | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retire          | 25644 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retryGraduation | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | setAmmFailing   | 25671 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transfer        | 25468 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transferToPool  | 25588 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | warp            | 25610 | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+[PASS] invariant_G14_noTransferWhileLocked() (runs: 1000, calls: 256000, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | mint            | 25519 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | openRefunds     | 25646 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | privilegedPoke  | 25290 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | refund          | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retire          | 25644 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retryGraduation | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | setAmmFailing   | 25671 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transfer        | 25468 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transferToPool  | 25588 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | warp            | 25610 | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+[PASS] invariant_G15_treasuryOnlyEverHasTheLaunchFee() (runs: 1000, calls: 256000, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | mint            | 25519 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | openRefunds     | 25646 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | privilegedPoke  | 25290 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | refund          | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retire          | 25644 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retryGraduation | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | setAmmFailing   | 25671 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transfer        | 25468 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transferToPool  | 25588 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | warp            | 25610 | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+[PASS] invariant_G16_graduationFailureNeverTrapsOrLeaksFunds() (runs: 1000, calls: 256000, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | mint            | 25519 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | openRefunds     | 25646 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | privilegedPoke  | 25290 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | refund          | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retire          | 25644 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retryGraduation | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | setAmmFailing   | 25671 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transfer        | 25468 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transferToPool  | 25588 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | warp            | 25610 | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+[PASS] invariant_G1_supplyConstant() (runs: 1000, calls: 256000, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | mint            | 25519 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | openRefunds     | 25646 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | privilegedPoke  | 25290 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | refund          | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retire          | 25644 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retryGraduation | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | setAmmFailing   | 25671 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transfer        | 25468 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transferToPool  | 25588 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | warp            | 25610 | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+[PASS] invariant_G4_escrowCoversEveryRefund() (runs: 1000, calls: 256000, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | mint            | 25519 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | openRefunds     | 25646 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | privilegedPoke  | 25290 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | refund          | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retire          | 25644 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retryGraduation | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | setAmmFailing   | 25671 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transfer        | 25468 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transferToPool  | 25588 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | warp            | 25610 | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+[PASS] invariant_G4_mintCountCapped() (runs: 1000, calls: 256000, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | mint            | 25519 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | openRefunds     | 25646 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | privilegedPoke  | 25290 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | refund          | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retire          | 25644 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retryGraduation | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | setAmmFailing   | 25671 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transfer        | 25468 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transferToPool  | 25588 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | warp            | 25610 | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+[PASS] invariant_G5_graduationAtMostOnceAndConsistent() (runs: 1000, calls: 256000, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | mint            | 25519 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | openRefunds     | 25646 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | privilegedPoke  | 25290 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | refund          | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retire          | 25644 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retryGraduation | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | setAmmFailing   | 25671 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transfer        | 25468 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transferToPool  | 25588 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | warp            | 25610 | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 227.64s (1059.34s CPU time)
+
+Ran 8 tests for test/Invariant.t.sol:InvariantNearGraduation
+[PASS] invariant_G13_noOneRefundedMoreThanPaid() (runs: 1000, calls: 256000, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | mint            | 25519 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | openRefunds     | 25646 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | privilegedPoke  | 25290 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | refund          | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retire          | 25644 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retryGraduation | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | setAmmFailing   | 25671 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transfer        | 25468 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transferToPool  | 25588 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | warp            | 25610 | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+[PASS] invariant_G14_noTransferWhileLocked() (runs: 1000, calls: 256000, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | mint            | 25519 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | openRefunds     | 25646 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | privilegedPoke  | 25290 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | refund          | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retire          | 25644 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retryGraduation | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | setAmmFailing   | 25671 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transfer        | 25468 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transferToPool  | 25588 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | warp            | 25610 | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+[PASS] invariant_G15_treasuryOnlyEverHasTheLaunchFee() (runs: 1000, calls: 256000, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | mint            | 25519 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | openRefunds     | 25646 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | privilegedPoke  | 25290 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | refund          | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retire          | 25644 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retryGraduation | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | setAmmFailing   | 25671 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transfer        | 25468 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transferToPool  | 25588 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | warp            | 25610 | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+[PASS] invariant_G16_graduationFailureNeverTrapsOrLeaksFunds() (runs: 1000, calls: 256000, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | mint            | 25519 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | openRefunds     | 25646 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | privilegedPoke  | 25290 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | refund          | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retire          | 25644 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retryGraduation | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | setAmmFailing   | 25671 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transfer        | 25468 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transferToPool  | 25588 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | warp            | 25610 | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+[PASS] invariant_G1_supplyConstant() (runs: 1000, calls: 256000, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | mint            | 25519 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | openRefunds     | 25646 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | privilegedPoke  | 25290 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | refund          | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retire          | 25644 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retryGraduation | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | setAmmFailing   | 25671 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transfer        | 25468 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transferToPool  | 25588 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | warp            | 25610 | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+[PASS] invariant_G4_escrowCoversEveryRefund() (runs: 1000, calls: 256000, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | mint            | 25519 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | openRefunds     | 25646 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | privilegedPoke  | 25290 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | refund          | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retire          | 25644 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retryGraduation | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | setAmmFailing   | 25671 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transfer        | 25468 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transferToPool  | 25588 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | warp            | 25610 | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+[PASS] invariant_G4_mintCountCapped() (runs: 1000, calls: 256000, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | mint            | 25519 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | openRefunds     | 25646 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | privilegedPoke  | 25290 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | refund          | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retire          | 25644 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retryGraduation | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | setAmmFailing   | 25671 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transfer        | 25468 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transferToPool  | 25588 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | warp            | 25610 | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+[PASS] invariant_G5_graduationAtMostOnceAndConsistent() (runs: 1000, calls: 256000, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | mint            | 25519 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | openRefunds     | 25646 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | privilegedPoke  | 25290 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | refund          | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retire          | 25644 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | retryGraduation | 25782 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | setAmmFailing   | 25671 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transfer        | 25468 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | transferToPool  | 25588 | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | warp            | 25610 | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 229.56s (1077.82s CPU time)
+
+Ran 4 tests for test/Fuzz.t.sol:MintRefundFuzzTest
+[PASS] testFuzz_graduationPutsThePriceInThePoolAndFeesToTheBounty(uint256) (runs: 256, μ: 206976491, ~: 206977033)
+[PASS] testFuzz_mintMath(uint8) (runs: 1000, μ: 7205341, ~: 6500505)
+[PASS] testFuzz_refundMath(uint8,uint256) (runs: 1000, μ: 8948030, ~: 7749346)
+[PASS] testFuzz_refundQuoteIsSuperadditiveAndBounded(uint256,uint256) (runs: 1000, μ: 4512565, ~: 4512883)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 255.31s (270.95s CPU time)
+
+Ran 11 tests for test/Graduation.t.sol:GraduationTest
+[PASS] testFuzz_G16_noPrivilegedAddressCanMoveEscrowOrReserve(uint8,bytes,uint256) (runs: 1000, μ: 102119550, ~: 20693686)
+[PASS] testFuzz_G16_pendingAlwaysResolvesWithoutTrappingFunds(uint256,bool) (runs: 1000, μ: 204940475, ~: 205716456)
+[PASS] test_G16_aCallerCannotForcePendingByStarvingGas() (gas: 202538862)
+[PASS] test_G16_ammFailureMakesTheLastMintPending_notRevert() (gas: 202573658)
+[PASS] test_G16_deadlinePassingDuringPendingDoesNotCutTheRetryWindowShort() (gas: 202710229)
+[PASS] test_G16_failureForTheWholeWindowRefundsEveryMinterInFull() (gas: 342699038)
+[PASS] test_G16_graduateSelfIsOnlyCallableByTheLaunchItself() (gas: 202453014)
+[PASS] test_G16_poolRetiredWhilePendingOpensRefundsAtOnce() (gas: 202540341)
+[PASS] test_G16_refundOpensAutomaticallyFromTheRefundCall() (gas: 202466411)
+[PASS] test_G16_retryIsOnlyForPendingLaunches() (gas: 202501498)
+[PASS] test_G16_retrySucceedsAndPaysTheBountyToTheRetrier() (gas: 202987206)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 713.78s (1334.68s CPU time)
+
+Ran 12 test suites in 713.79s (1672.83s CPU time): 174 tests passed, 0 failed, 0 skipped (174 total tests)
+
+╭---------------------------+-------------------+-------------------+-----------------+-----------------╮
+| File                      | % Lines           | % Statements      | % Branches      | % Funcs         |
++=======================================================================================================+
+| src/TacForgeActivator.sol | 100.00% (26/26)   | 100.00% (35/35)   | 100.00% (7/7)   | 100.00% (5/5)   |
+|---------------------------+-------------------+-------------------+-----------------+-----------------|
+| src/TacForgeFactory.sol   | 100.00% (68/68)   | 100.00% (109/109) | 100.00% (15/15) | 100.00% (14/14) |
+|---------------------------+-------------------+-------------------+-----------------+-----------------|
+| src/TacForgeMint.sol      | 100.00% (129/129) | 100.00% (163/163) | 100.00% (33/33) | 100.00% (24/24) |
+|---------------------------+-------------------+-------------------+-----------------+-----------------|
+| src/TacForgeToken.sol     | 100.00% (22/22)   | 100.00% (22/22)   | 100.00% (6/6)   | 100.00% (6/6)   |
+|---------------------------+-------------------+-------------------+-----------------+-----------------|
+| src/Treasury.sol          | 100.00% (7/7)     | 100.00% (4/4)     | 100.00% (0/0)   | 100.00% (3/3)   |
+|---------------------------+-------------------+-------------------+-----------------+-----------------|
+| src/lib/SigCheck.sol      | 100.00% (4/4)     | 100.00% (9/9)     | 100.00% (2/2)   | 100.00% (1/1)   |
+|---------------------------+-------------------+-------------------+-----------------+-----------------|
+| Total                     | 100.00% (256/256) | 100.00% (342/342) | 100.00% (63/63) | 100.00% (53/53) |
+╰---------------------------+-------------------+-------------------+-----------------+-----------------╯
+exit 0

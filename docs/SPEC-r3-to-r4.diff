@@ -1,0 +1,119 @@
+--- SPEC.md@r3
++++ SPEC.md@r4
+@@ -2,7 +2,7 @@
+ 
+ **TacForge — built on Tacit. Community project, not official Tacit.**
+ 
+-Status: **r3, approved 2026-12-04 (fair mint, plus a transfer lock until graduation). Phase 2 is being built against this.**
++Status: **r4: r3 as approved 2026-12-04, plus the Phase 2 follow-ups (graduation bounty, reserved names and tickers) and the fixes from the adversarial review (docs/SECURITY.md §5).**
+ Sources: the original brief, the Phase 1 recon (`docs/TACIT-INTEGRATION.md`), and the owner's decisions of 2026-12-04 (Phase 2
+ direction; fair-mint change). Tacit references are `path:line` in `ref/tacit/` at commit `f8af997f`.
+ 
+@@ -12,6 +12,14 @@
+ USD figures assume **TAC ≈ $1.25** (CoinGecko $1.30 and The Block $1.22, 2026-12-04). The contracts fix every price in TAC,
+ so the USD values move with TAC. The TAC constants are re-checked against the live price just before any deployment.
+ 
++**r4 changes:**
++- A fixed 1 TAC graduation bounty is paid from the fees to the account that sends the graduating (525th) mint transaction,
++  which is the one paying its gas (§2.4). G15 is reworded to match.
++- Adversarial-review fixes: `cancelNonce` on the mint and the factory, and an ECDSA-first signature check so EIP-7702
++  wallets work (§6.1). G11 wording clarified.
++- Reserved names and tickers: no launch may use the name "Tacit Token", a name containing "TacForge" or "Official", or the
++  ticker "TAC", in any letter case.
++
+ **r3 changes:**
+ - Tokens can't be transferred before graduation (G14).
+ - New guarantee that no individual receives fees (G15).
+@@ -64,7 +72,7 @@
+ | Mint price | `PRICE` TAC per mint. Set by the creator at launch, the same for every minter, immutable. It must be a multiple of 0.01 TAC, so the fee and pool amounts are exact and 10¹⁰-aligned (`docs/TAC.md:141-142`) |
+ | v0 price bounds | **1 TAC ≤ PRICE ≤ 10 TAC** per mint (50/50 split). This caps v0's raise at 5,250 TAC (≈ $6,560) per launch |
+ | Mint fee | **1% of `PRICE`, charged on top.** A minter pays `1.01 × PRICE`, so the pool seed is exactly `MINTS × PRICE` and the opening price is exact |
+-| Fee recipient | **Treasury 100%**, creator 0%, team 0% (G15). The fees are held in escrow and paid to the Treasury at graduation (see §2.4) |
++| Fee recipient | **Treasury**, less the fixed 1 TAC graduation bounty (§2.4). Creator 0%, team 0% (G15). The fees are held in escrow and paid to the Treasury at graduation (see §2.4) |
+ | **Transfers during the mint (r3)** | **None.** Before graduation a token can only move out of the mint contract (a mint) or back into it (a refund). The lock lifts automatically and permanently at graduation (G14). Disclosure on the mint page: **"Tokens unlock at graduation."** |
+ | Selling back during the mint | **None.** The mint contract has no sell or redeem function, except refunds after a failed launch (§2.4) |
+ | Launch fee | **20 TAC (≈ $25)**, paid by the creator at `createLaunch` straight to the Treasury. ⚑ Recommendation: non-refundable, because it is an anti-spam fee and not part of any minter's money |
+@@ -119,7 +127,12 @@
+ 
+ **Graduation** happens automatically and atomically, **inside the transaction of the last mint**.
+ 1. The last mint sets `graduated = true`, which lifts G10.
+-2. It pays the escrowed fees (`MINTS × PRICE / 100`) to the Treasury.
++2. It pays the escrowed fees (`MINTS × PRICE / 100`) to the Treasury, **less a fixed `GRADUATION_BOUNTY` of 1 TAC (r4)**, which
++   goes to **the account that sent the graduating transaction**, because that account pays the graduation gas:
++   - `mint(to)`: the caller;
++   - `mintBySig`: the relayer, which therefore charges that much less;
++   - the router path: the recipe escrow, which sweeps the bounty to the user, who in turn tipped the activator bot enough
++     to cover the gas.
+ 3. It calls `TacitPublicAmm.createPairAndAddLiquidityPublic(token, TAC, 30, …)` with `RESERVE` tokens and `MINTS × PRICE`
+    TAC, and `to = the mint contract`.
+ 
+@@ -127,9 +140,25 @@
+ - There is never a "minted out but not graduated" state in which funds could get stuck.
+ - If the AMM add reverts for any reason, the last mint reverts with it. The launch then just stays one mint short and
+   becomes refundable at the deadline.
+-- Cost: the last minter's transaction carries the graduation gas. The UI shows this. On the gasless paths the relayer
+-  quotes it from a simulation.
++- Cost: the last minter's transaction carries the graduation gas, about 388k gas on top of a normal ~83k mint (mainnet
++  fork). **The 1 TAC bounty (r4) covers it**, so being last is never worse than any other mint, and a launch can't stall at
++  524 of 525.
++- **How the bounty was sized (2026-12-04):**
++  - Gas: ~388k extra gas for graduation (fork gas report, r4 code: 470.7k for the last mint, including the bounty transfer, vs 82.9k for a normal one).
++  - Gas price: 30 days of mainnet fee history (64-block samples once a day), base fee plus median tip:
++
++    | Percentile | 25th | Median | 75th | 90th | 95th | 99th |
++    |---|---|---|---|---|---|---|
++    | gwei | 0.06 | 0.11 | 0.19 | 0.44 | 0.85 | 18.7 |
+ 
++  - Price: Tacit's own TAC/cETH pool, about 1,094 TAC per ETH (`TacitPublicAmm.quoteSwap`).
++  - 1 TAC ≈ 0.000914 ETH, which pays for 388k gas at up to **≈ 2.35 gwei**: 21× the median and 2.8× the 95th percentile.
++  - It must fit inside the fees of the cheapest allowed launch (525 × 0.01 TAC = 5.25 TAC), and the constructor enforces
++    `FEE × MINTS ≥ GRADUATION_BOUNTY`.
++  - Treasury per launch at 8 TAC: 42 − 1 = **41 TAC** of mint fees, plus the 20 TAC launch fee.
++  - During a gas spike above about 2.35 gwei, the last mint can cost more than the bounty. The spike in the hours before
++    this was sized (18–300 gwei) is an example. The UI warns the last minter.
++
+ **Refunds** (⚑ recommendation: refund the full amount, including the fee):
+ - **Refund mode opens** when either condition holds:
+   - the deadline has passed and the launch hasn't minted out; or
+@@ -165,10 +194,10 @@
+ | **G8 (r2)** | **Every mint transfers exactly 20,000 tokens, at most once per launch per transaction** | A constant mint size plus an EIP-1153 transient flag. **Δ** This replaces the brief's anti-snipe caps |
+ | G9 | Reentrancy guards on every state-changing external function; no `tx.origin` | Solady `ReentrancyGuard`. A test checks the bytecode for `ORIGIN` |
+ | G10 | Until graduation the token can't be deposited into `ConfidentialPool`. The block lifts automatically at graduation and can never come back | §4.2 |
+-| G11 | No TacForge contract implements EIP-1271 | TAC gives Permit2 a standing allowance from every holder (`docs/TAC.md:150-152`) |
++| G11 | No TacForge contract implements EIP-1271, so none can sign or authorise for anyone. (The gasless paths do *accept* ERC-1271 signatures from contract wallets; §6.1) | TAC gives Permit2 a standing allowance from every holder (`docs/TAC.md:150-152`) |
+ | G12 | Gasless paths are non-custodial. A relayer can't change the action, raise its fee above the signed cap, or keep the user's funds | EIP-712 signatures bind the action, the fee cap and a deadline (§6) |
+ | **G14 (r3)** | **Tokens can't be transferred before graduation**, except from the mint contract (a mint) or to it (a refund). The lock lifts automatically and permanently at graduation, with no admin and no way to re-lock | The token's `unlocked` flag can only be set to `true`, by its own mint contract, inside graduation. No function sets it back |
+-| **G15 (r3)** | **No individual, including the creator or the TacForge team, receives fees. All fees go to the community treasury** | Every fee path pays the immutable `TREASURY`. There is no creator fee field, and relayer fees are gas reimbursements paid by the user who signed for them (§6) |
++| **G15 (r3, r4 wording)** | **No individual, including the creator or the TacForge team, receives fees, except the fixed graduation bounty that pays for graduation gas. All other fees go to the community treasury** | Every fee path pays the immutable `TREASURY`, except the constant 1 TAC `GRADUATION_BOUNTY` paid once, to the sender of the graduating mint transaction. There is no creator fee field, and relayer fees are gas reimbursements paid by the user who signed for them (§6) |
+ | **G13 (r2)** | **Failed launches refund.** After the deadline, or after Tacit retires its pool, without a mint-out: anyone can open refunds, every holder can return minted tokens for the full TAC paid including the fee, and nothing can mint again. No admin | §2.4 |
+ 
+ ---
+@@ -190,6 +219,9 @@
+   containing the `LaunchParams` (name, ticker, URI, price), so wallets show exactly what is being launched. A name equal to
+   "Tacit Token" in any letter case is rejected.
+ - `LaunchParams`: name (≤ 32 bytes), ticker (≤ 11 bytes), metadata URI, `PRICE` (within bounds).
++- **Reserved (r4), a fixed list with no admin, ignoring letter case:** the name "Tacit Token", any name containing
++  "TacForge" or "Official", and the ticker "TAC". `isReservedName` and `isReservedSymbol` are public views, so the UI shows
++  the same rule.
+ - Records `isLaunch[mint]` and emits `LaunchCreated(...)` with everything shown in the launch flow.
+ - No owner. v0 constants: `MAX_LAUNCHES = 25`, the price bounds, the 20 TAC launch fee, the Treasury address and the Tacit addresses.
+ 
+@@ -263,6 +295,18 @@
+ deadline, plus an EIP-2612 `permit` (on TAC, or for `refundBySig` on the launch token, where the relayer's fee comes out of the refund). Anyone may submit. The relayer's fee, at most the signed cap, goes to
+ `msg.sender`. Nonces are used once.
+ 
++- **Signatures (r4):** checked as plain ECDSA first, then ERC-1271 if the signer has code (`src/lib/SigCheck.sol`). An EOA
++  with an EIP-7702 delegation can therefore still sign with its own key. Malleable re-encodings can't be replayed,
++  because the nonce is spent the first time.
++- **Nonces (r4):** `MintAuth` and `RefundAuth` share one nonce space per launch, and `LaunchAuth` has its own in the factory.
++  The UI uses random 256-bit nonces.
++- **Cancelling (r4):** `cancelNonce(nonce)` on the mint or the factory burns a nonce before anyone relays it. A user with
++  no ETH can't send that transaction, so the UI signs with a **15-minute deadline** by default.
++- **Front-running:** anyone who sees the signed payload can submit it first, but only exactly as signed, and with a fee no
++  higher than the cap. The relayer can submit privately to avoid losing gas this way.
++- **Relayer fee:** the relayer charges its real gas cost plus a margin, never more than `maxRelayerFee`. On the 525th mint
++  it charges 1 TAC less, because it receives the graduation bounty.
++
+ ### 6.2 Private TAC (a note in the pool), no ETH
+ 1. The user builds an `unwrap` of a TAC note to `escrowAddressFor(recipe)`, with Tacit's relay fee in TAC inside the proof
+    (`worker/src/confidential-settle.js:69-100`).

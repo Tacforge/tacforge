@@ -1,0 +1,158 @@
+5c5
+< Status: **r5: r4 plus the owner's final pre-mainnet changes of 2026-12-04 (fixed price; mint fees into the pool; the Treasury receives only the launch fee).**
+---
+> Status: **r6: r5 plus the owner's mint-size change of 2026-12-04 (10,000 tokens per mint, 1,050 mints, all mint fees as the graduation bounty, the pool opens at exactly the mint price).**
+15c15,31
+< **r5 changes (final before mainnet):**
+---
+> **r6 changes (supersede r5 where they differ):**
+> - **Each mint gives exactly 10,000 tokens** (was 20,000). Supply stays 21,000,000 with the 50/50 split, so there are
+>   **1,050 mints** per launch. Price unchanged: **0.25 TAC + 1% fee = 0.2525 TAC per mint**.
+> - **Raise:** 1,050 × 0.25 = **262.5 TAC** of mint price, all into the pool.
+> - **Bounty = all mint fees:** `GRADUATION_BOUNTY = FEE × MINTS` = 1,050 × 0.0025 = **2.625 TAC**, paid to the sender of
+>   the graduating (1,050th) mint. (This replaces r5's "fees into the pool less a 1 TAC bounty".)
+> - **Pool at graduation:** 10,500,000 tokens + **262.5 TAC**. Opening price **0.000025 TAC per token = exactly 0.25 TAC
+>   per 10,000-token mint, the mint price.** LP shares: isqrt(1.05×10¹⁵ × 2.625×10¹⁰) = **5,250,000,000,000** exactly;
+>   1,000 locked by the pool, **5,249,999,999,000** held by the launch contract forever.
+> - **Gas-spike threshold:** graduation costs **379,489** extra gas (mainnet fork: 462,413 for the graduating mint vs 82,924
+>   for a normal one). 2.625 TAC ≈ 0.0024 ETH covers that up to **≈ 6.3 gwei** (was 2.35): 57× the 30-day median and
+>   7.4× the 95th percentile.
+> - **Being last pays:** the last minter pays 0.2525 TAC and receives 2.625 TAC, about +2.37 TAC before gas, so bots will
+>   race for it (docs/SECURITY.md §8, L-1). Losing that race costs only gas. Nobody else's money moves.
+> - The `Graduated` event drops its `feesToPool` field. The Treasury still receives only the 20 TAC launch fee.
+> 
+> **r5 changes (final before mainnet; amounts updated by r6):**
+18,21c34,36
+<   **131.25 TAC** of mint price is raised per launch.
+< - **Mint fees go into the token's own pool.** The 1% fees stay in the launch contract and, at graduation, go into that
+<   token's locked pool together with the mint TAC, less the 1 TAC graduation bounty. Refunds still return the full
+<   0.2525 TAC per mint.
+---
+>   **131.25 TAC** of mint price was raised per launch (r6: 262.5 TAC).
+> - ~~Mint fees go into the token's own pool, less a 1 TAC bounty.~~ **Superseded by r6:** all mint fees are the
+>   graduation bounty. Refunds still return the full 0.2525 TAC per mint.
+24,27c39
+< - **Pool at graduation (every launch):** 10,500,000 tokens + **131.5625 TAC** (131.25 price + 1.3125 fees − 1 bounty).
+<   Opening price **0.0000125298 TAC per token**, i.e. **0.250595 TAC per 20,000-token mint: 0.238% above the mint price**.
+<   3,716,727,391,133 founding LP shares, of which 1,000 are locked by the pool itself and 3,716,727,390,133 are held by the
+<   launch contract forever.
+---
+> - ~~Pool at graduation: 131.5625 TAC, 0.238% above the mint price.~~ **Superseded by r6:** 262.5 TAC, exactly the mint price.
+34c46
+< - A fixed 1 TAC graduation bounty is paid from the fees to the account that sends the graduating (525th) mint transaction,
+---
+> - A graduation bounty (r4: fixed 1 TAC; r6: all mint fees, 2.625 TAC) is paid to the account that sends the graduating mint transaction,
+87c99
+< | Tokens per mint | **Exactly 20,000.** `mint(to)` has no amount parameter |
+---
+> | **Tokens per mint (r6)** | **Exactly 10,000.** `mint(to)` has no amount parameter. 1,050 mints per launch |
+90c102
+< | **Mint price (r5)** | **`PRICE = 0.25 TAC` per mint, a constant: the same for every launch and every minter.** The creator has no price choice. 0.25 TAC and the fee are multiples of 10¹⁰ wei, so every pool amount is exact (`docs/TAC.md:141-142`). Max raise per launch: 525 × 0.25 = **131.25 TAC** (≈ $164) |
+---
+> | **Mint price (r5)** | **`PRICE = 0.25 TAC` per mint, a constant: the same for every launch and every minter.** The creator has no price choice. 0.25 TAC and the fee are multiples of 10¹⁰ wei, so every pool amount is exact (`docs/TAC.md:141-142`). Max raise per launch (r6): 1,050 × 0.25 = **262.5 TAC** (≈ $328) |
+92c104
+< | **Fee recipient (r5)** | **The token's own pool.** Fees stay in the launch contract and go into the locked pool at graduation, less the fixed 1 TAC graduation bounty (§2.4). Creator 0%, team 0%, Treasury 0% of mint fees (G15) |
+---
+> | **Fee recipient (r6)** | **The graduation bounty.** Fees stay in the launch contract until graduation; then all 2.625 TAC go to the sender of the graduating mint, which pays the graduation gas (§2.4). Creator 0%, team 0%, Treasury 0% of mint fees (G15) |
+104c116
+< *(Historical, r2: chose option A. The numbers below assume the old 8 TAC price; for r5 see the r5 summary at the top.)*
+---
+> *(Historical, r2: chose option A. The numbers below assume the old 8 TAC price and 20,000-token mints; for r6 see the summary at the top.)*
+141c153
+<   already means 525 separate transactions, an estimated 45M gas, or about 1.5 blocks.
+---
+>   already means 1,050 separate transactions (r6), an estimated 110M gas including each transaction's base cost, or about 3 blocks.
+148,149c160,161
+< 2. It pays a fixed **`GRADUATION_BOUNTY` of 1 TAC (r4)** out of the escrowed fees (525 × 0.0025 = 1.3125 TAC) to **the
+<    account that sent the graduating transaction**, because that account pays the graduation gas:
+---
+> 2. **(r6)** It pays **`GRADUATION_BOUNTY` = all the escrowed fees (1,050 × 0.0025 = 2.625 TAC)** to **the account that
+>    sent the graduating transaction**, because that account pays the graduation gas:
+154,157c166,168
+< 3. **(r5)** It calls `TacitPublicAmm.createPairAndAddLiquidityPublic(token, TAC, 30, …)` with `RESERVE` tokens and
+<    **`MINTS × (PRICE + FEE) − GRADUATION_BOUNTY` = 131.5625 TAC**, and `to = the mint contract`. Nothing goes to the
+<    Treasury. The pool opens at 131.5625 / 10,500,000 = 0.0000125298 TAC per token (0.250595 TAC per mint, +0.238% over
+<    the mint price, because the fees are in the pool too).
+---
+> 3. **(r6)** It calls `TacitPublicAmm.createPairAndAddLiquidityPublic(token, TAC, 30, …)` with `RESERVE` tokens and
+>    **`MINTS × PRICE` = 262.5 TAC**, and `to = the mint contract`. Nothing goes to the Treasury. The pool opens at
+>    262.5 / 10,500,000 = 0.000025 TAC per token: exactly 0.25 TAC per 10,000-token mint, the mint price.
+163,166c174,177
+< - Cost: the last minter's transaction carries the graduation gas, about 388k gas on top of a normal ~83k mint (mainnet
+<   fork). **The 1 TAC bounty (r4) covers it**, so being last is never worse than any other mint, and a launch can't stall at
+<   524 of 525.
+< - **How the bounty was sized (2026-12-04):**
+---
+> - Cost: the last minter's transaction carries the graduation gas, **379,489 gas** on top of a normal 82,924-gas mint
+>   (r6 mainnet fork, `test_fork_graduationGasIsCoveredByTheBounty`). **The 2.625 TAC bounty covers it** up to ≈ 6.3 gwei,
+>   so a launch can't stall at 1,049 of 1,050.
+> - **How the bounty was sized (r4, 2026-12-04; r6 sets it to all mint fees, see the r6 summary):**
+175,180c186,190
+<   - 1 TAC ≈ 0.000914 ETH, which pays for 388k gas at up to **≈ 2.35 gwei**: 21× the median and 2.8× the 95th percentile.
+<   - It must fit inside the fees: r5 collects 525 × 0.0025 = 1.3125 TAC, so 0.3125 TAC of fees reaches the pool. Both are
+<     constants, and a test checks `FEE × MINTS ≥ GRADUATION_BOUNTY`.
+<   - r5 note: the bounty (1 TAC) is now about 4× what the last minter pays (0.2525 TAC), so the 525th mint is worth racing
+<     for. That changes who sends it, not what anyone else gets; see docs/SECURITY.md for the review.
+<   - During a gas spike above about 2.35 gwei, the last mint can cost more than the bounty. The spike in the hours before
+---
+>   - (r4) 1 TAC ≈ 0.000914 ETH, which pays for 388k gas at up to **≈ 2.35 gwei**: 21× the median and 2.8× the 95th percentile.
+>   - r6: the bounty *is* the fees, `FEE × MINTS` (a test checks it equals 2.625 TAC and is 10¹⁰-aligned).
+>   - r6: the bounty (2.625 TAC) is about 10× what the last minter pays (0.2525 TAC), so the 1,050th mint is raced for.
+>     That changes who sends it, not what anyone else gets (docs/SECURITY.md §8, L-1).
+>   - r6: during a gas spike above about **6.3 gwei** (r4: 2.35), the last mint can cost more than the bounty. The spike in the hours before
+190c200
+<   `amount × 1.01 × PRICE ÷ 20,000` TAC, rounded down. Returned tokens stay in the mint contract forever. Supply is
+---
+>   `amount × 1.01 × PRICE ÷ 10,000` TAC (r6), rounded down. Returned tokens stay in the mint contract forever. Supply is
+207c217
+< | G2 | No presale and no team allocation. Every mint gives the same 20,000 tokens for the same price, the creator included | The whole supply goes to the mint contract. `mint(to)` takes no amount, and there is no privileged path |
+---
+> | G2 | No presale and no team allocation. Every mint gives the same 10,000 tokens (r6) for the same price, the creator included | The whole supply goes to the mint contract. `mint(to)` takes no amount, and there is no privileged path |
+210c220
+< | G5 | Graduation is automatic, atomic and happens exactly once, and the pool opens at exactly `(MINTS × (PRICE + FEE) − GRADUATION_BOUNTY) ÷ RESERVE` (r5: 131.5625 TAC ÷ 10,500,000 tokens) | It happens inside the last mint, behind a one-way flag |
+---
+> | G5 | Graduation is automatic, atomic and happens exactly once, and the pool opens at exactly `MINTS × PRICE ÷ RESERVE`: the mint price (r6: 262.5 TAC ÷ 10,500,000 tokens) | It happens inside the last mint, behind a one-way flag |
+213c223
+< | **G8 (r2)** | **Every mint transfers exactly 20,000 tokens, at most once per launch per transaction** | A constant mint size plus an EIP-1153 transient flag. **Δ** This replaces the brief's anti-snipe caps |
+---
+> | **G8 (r2)** | **Every mint transfers exactly 10,000 tokens (r6), at most once per launch per transaction** | A constant mint size plus an EIP-1153 transient flag. **Δ** This replaces the brief's anti-snipe caps |
+219c229
+< | **G15 (r5 wording)** | **No individual, including the creator or the TacForge team, receives fees, except the fixed graduation bounty that pays for graduation gas. Mint fees go into the token's own locked pool; the 20 TAC launch fee goes to the community treasury** | The factory pays the launch fee to its immutable `TREASURY`. The launch contract has no Treasury address: at graduation it pays the constant 1 TAC `GRADUATION_BOUNTY` once, to the sender of the graduating mint transaction, and puts every other TAC it holds into the pool. There is no creator fee field, and relayer fees are gas reimbursements paid by the user who signed for them (§6) |
+---
+> | **G15 (r6 wording)** | **No individual, including the creator or the TacForge team, receives fees, except the graduation bounty that pays for graduation gas: all the mint fees (2.625 TAC), to whoever sends the graduating mint. The mint price goes into the token's locked pool; the 20 TAC launch fee goes to the community treasury** | The factory pays the launch fee to its immutable `TREASURY`. The launch contract has no Treasury address: at graduation it pays `GRADUATION_BOUNTY = FEE × MINTS` once, to the sender of the graduating mint transaction, and puts `PRICE × MINTS` into the pool. TAC sent to the contract any other way stays there forever (it can't move the price; docs/SECURITY.md §8, I-1). There is no creator fee field, and relayer fees are gas reimbursements paid by the user who signed for them (§6) |
+268,269c278,279
+< - Constants (r5): `PRICE = 0.25e18`, `FEE = PRICE / 100`, `MINT_SIZE = 20,000e18`, `MINTS = 525`, `RESERVE = 10,500,000e18`,
+<   `GRADUATION_BOUNTY = 1e18`. Immutables: `TOKEN`, `DEADLINE`, `CREATOR`, `FACTORY` and the Tacit addresses. No Treasury address.
+---
+> - Constants (r6): `PRICE = 0.25e18`, `FEE = PRICE / 100`, `MINT_SIZE = 10,000e18`, `MINTS = 1050`, `RESERVE = 10,500,000e18`,
+>   `GRADUATION_BOUNTY = FEE × MINTS = 2.625e18`. Immutables: `TOKEN`, `DEADLINE`, `CREATOR`, `FACTORY` and the Tacit addresses. No Treasury address.
+273c283
+<   - sends 20,000 tokens to `to`;
+---
+>   - sends 10,000 tokens to `to`;
+294c304
+<   a one-shot escrow, which calls `mint` (`ConfidentialRouter.sol:953-956`). **r2:** every mint is identical (20,000 tokens
+---
+>   a one-shot escrow, which calls `mint` (`ConfidentialRouter.sol:953-956`). **r2:** every mint is identical (r6: 10,000 tokens
+326,327c336,337
+< - **Relayer fee:** the relayer charges its real gas cost plus a margin, never more than `maxRelayerFee`. On the 525th mint
+<   it charges 1 TAC less, because it receives the graduation bounty.
+---
+> - **Relayer fee:** the relayer charges its real gas cost plus a margin, never more than `maxRelayerFee`. On the last (1,050th)
+>   mint it charges up to 2.625 TAC less, because it receives the graduation bounty.
+362c372
+<   131.25 TAC is raised per launch. No admin key, no pause.
+---
+>   262.5 TAC is raised per launch (r6). No admin key, no pause.
+372c382
+<   - every mint gives exactly 20,000 tokens;
+---
+>   - every mint gives exactly 10,000 tokens;
+387c397
+<   (r5) the Treasury only ever holds the launch fee, and a graduated pool holds exactly 131.5625 TAC (G15).
+---
+>   (r5) the Treasury only ever holds the launch fee, and a graduated pool holds exactly 262.5 TAC (G15, r6).
+389c399
+<   - create → 525 mints → a deposit into the pool before graduation reverts (G10) → the last mint graduates into the real AMM
+---
+>   - create → 1,050 mints → a deposit into the pool before graduation reverts (G10) → the last mint graduates into the real AMM
